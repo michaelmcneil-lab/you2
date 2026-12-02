@@ -1,0 +1,873 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>You2</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="icon" href="icons/icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="You2">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="theme-color" content="#F3F2EE" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#1B1B19" media="(prefers-color-scheme: dark)">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;1,400&display=swap" rel="stylesheet">
+<script src="config.js"></script>
+<style>
+/* Paper: ink does the work; color is rare and always means "look here". */
+:root {
+  --paper: #F3F2EE; --sheet: #FAFAF7; --ink: #171717; --pencil: #55554F; --rule: #CFCDC5; --faint: #E4E2DB;
+  --rust: #A8431F; --blue: #2E4A8C; --plum: #76406A; --moss: #4A6638; --ochre: #86621A; --marker: #EAD9A8;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --paper: #1B1B19; --sheet: #232321; --ink: #E9E7E0; --pencil: #A9A69C; --rule: #3F3E3A; --faint: #2C2B28;
+    --rust: #E0906F; --blue: #9DB4EA; --plum: #D6A2C9; --moss: #A9C793; --ochre: #DDB866; --marker: #4D4124;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --paper: #1B1B19; --sheet: #232321; --ink: #E9E7E0; --pencil: #A9A69C; --rule: #3F3E3A; --faint: #2C2B28;
+  --rust: #E0906F; --blue: #9DB4EA; --plum: #D6A2C9; --moss: #A9C793; --ochre: #DDB866; --marker: #4D4124;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body {
+  background: var(--paper); color: var(--ink);
+  font: 16px/1.45 'IBM Plex Sans', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  -webkit-font-smoothing: antialiased; -webkit-tap-highlight-color: transparent;
+  padding-bottom: calc(72px + env(safe-area-inset-bottom));
+}
+button, input, textarea, select { font: inherit; color: inherit; }
+button { cursor: pointer; }
+.mono { font-family: 'IBM Plex Mono', ui-monospace, monospace; }
+.wrap { max-width: 720px; margin: 0 auto; padding: 0 18px; }
+[hidden] { display: none !important; }
+
+/* Header */
+header.top { padding: calc(14px + env(safe-area-inset-top)) 0 12px; border-bottom: 1.5px solid var(--ink); margin-bottom: 18px; }
+header.top .wrap { display: flex; justify-content: space-between; align-items: flex-end; gap: 12px; }
+.brand { font-size: 26px; font-weight: 600; letter-spacing: -0.02em; line-height: 1; }
+.brand sup { font-size: 13px; font-weight: 500; color: var(--pencil); margin-left: 1px; }
+.dateline { font-family: 'IBM Plex Mono', monospace; font-size: 12px; color: var(--pencil); text-align: right; line-height: 1.35; }
+#status.warn { color: var(--ochre); }
+
+/* Sections: ruled headings, like a notebook */
+section.block { margin: 0 0 30px; animation: settle .18s ease-out; }
+@keyframes settle { from { opacity: .35; } to { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { section.block { animation: none; } }
+h2.rule { margin: 0 0 4px; font-size: 12px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; display: flex; align-items: center; gap: 10px; }
+h2.rule::after { content: ''; flex: 1; height: 1px; background: var(--rule); }
+h2.rule .aside { order: 2; font-family: 'IBM Plex Mono', monospace; font-weight: 400; letter-spacing: 0; text-transform: none; color: var(--pencil); font-size: 12px; }
+.sub { color: var(--pencil); font-size: 14px; margin: 0 0 8px; }
+h1.big { font-size: 30px; font-weight: 600; letter-spacing: -0.02em; line-height: 1.12; margin: 0 0 6px; }
+.marker { background: linear-gradient(transparent 58%, var(--marker) 58%, var(--marker) 92%, transparent 92%); padding: 0 2px; -webkit-box-decoration-break: clone; box-decoration-break: clone; }
+
+/* The coach's line */
+.coach { font-size: 19px; line-height: 1.4; font-weight: 500; margin: 0 0 4px; }
+.coach-by { font-family: 'IBM Plex Mono', monospace; font-size: 11.5px; color: var(--pencil); }
+
+/* Cards */
+.card { background: var(--sheet); border: 1px solid var(--rule); border-radius: 6px; padding: 16px; }
+.card.ink { border: 1.5px solid var(--ink); }
+.card.attn { border: 1.5px solid var(--ochre); }
+.card + .card { margin-top: 10px; }
+.kicker { font-family: 'IBM Plex Mono', monospace; font-size: 11.5px; letter-spacing: .04em; text-transform: uppercase; color: var(--pencil); margin: 0 0 6px; }
+.kicker.attn { color: var(--ochre); font-weight: 500; }
+.quote { font-size: 16px; line-height: 1.5; margin: 0 0 10px; font-style: italic; }
+
+/* Practice rows */
+.rows { border-top: 1px solid var(--ink); }
+.row { display: flex; align-items: flex-start; gap: 12px; padding: 12px 0; border-bottom: 1px solid var(--rule); }
+.row .grow { flex: 1; min-width: 0; }
+.row .name { font-weight: 600; display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; }
+.row .meta { font-family: 'IBM Plex Mono', monospace; font-size: 11.5px; font-weight: 400; color: var(--pencil); }
+.row .desc { font-size: 14px; color: var(--pencil); margin-top: 2px; }
+.row.is-done .desc { text-decoration: none; }
+.row .why { font-size: 14px; line-height: 1.5; margin-top: 8px; padding: 10px 12px; border-left: 0; background: var(--faint); border-radius: 4px; }
+.row .why .minline { display: block; margin-top: 6px; color: var(--pencil); }
+.tick { flex: none; width: 44px; height: 44px; border-radius: 6px; border: 1.5px solid var(--ink); background: transparent; display: grid; place-items: center; padding: 0; }
+.tick svg { width: 26px; height: 26px; opacity: 0; }
+.tick[aria-pressed="true"] { background: var(--ink); color: var(--sheet); }
+.tick[aria-pressed="true"] svg, .tick.min svg { opacity: 1; }
+.tick.min { border-style: dashed; color: var(--ink); }
+.tick:disabled { cursor: default; border-color: var(--rule); }
+.side { display: flex; flex-direction: column; gap: 6px; align-items: flex-end; }
+.chip { border: 1px solid var(--ink); background: transparent; border-radius: 999px; padding: 6px 12px; min-height: 36px; font-size: 13.5px; white-space: nowrap; }
+.chip[aria-pressed="true"] { background: var(--ink); color: var(--sheet); }
+.chip.ghost { border-color: var(--rule); color: var(--pencil); }
+.iconbtn { width: 36px; height: 36px; border-radius: 50%; border: 1px solid var(--rule); background: transparent; color: var(--pencil); font-size: 14px; font-weight: 600; padding: 0; }
+.iconbtn[aria-expanded="true"] { border-color: var(--ink); color: var(--ink); }
+.dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; flex: none; transform: translateY(-1px); }
+.d-physical { --dc: var(--rust); } .d-mental { --dc: var(--blue); } .d-emotional { --dc: var(--plum); } .d-spiritual { --dc: var(--moss); }
+.dot { background: var(--dc, var(--ink)); }
+.domain-label { color: var(--dc); font-weight: 600; }
+
+/* Little boxes: weekly target as checkboxes on paper */
+.boxes { display: inline-flex; gap: 3px; vertical-align: middle; }
+.boxes i { width: 9px; height: 9px; border: 1px solid var(--pencil); border-radius: 1.5px; display: inline-block; }
+.boxes i.on { background: var(--ink); border-color: var(--ink); }
+.boxes i.extra { background: var(--ink); border-color: var(--ink); opacity: .45; }
+
+/* Buttons */
+.btn { border: 1.5px solid var(--ink); background: transparent; border-radius: 6px; padding: 10px 16px; min-height: 44px; font-weight: 500; text-align: left; }
+.btn.primary { background: var(--ink); color: var(--sheet); }
+.btn.attn { border-color: var(--ochre); background: var(--ochre); color: var(--sheet); }
+.btn.quiet { border-color: var(--rule); color: var(--pencil); font-weight: 400; }
+.btn.small { padding: 6px 12px; min-height: 36px; font-size: 14px; }
+.btn .btn-sub { display: block; font-size: 13px; font-weight: 400; opacity: .8; }
+.stack { display: flex; flex-direction: column; gap: 8px; }
+.inline { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+
+/* Pivot */
+.pivot-time { font-family: 'IBM Plex Mono', monospace; font-size: 13px; color: var(--ochre); font-weight: 500; }
+.pivot-pick { font-size: 22px; font-weight: 600; letter-spacing: -0.01em; margin: 2px 0 2px; }
+
+/* Morning Hour progress */
+.progressline { display: flex; gap: 4px; margin: 8px 0 12px; }
+.progressline span { flex: 1; height: 4px; background: var(--rule); border-radius: 2px; }
+.progressline span.on { background: var(--ink); }
+
+/* Fuel */
+.bar { height: 10px; border: 1px solid var(--ink); border-radius: 2px; overflow: hidden; margin: 8px 0; background: transparent; }
+.bar > span { display: block; height: 100%; background: var(--ink); }
+.foods { display: flex; flex-wrap: wrap; gap: 6px; margin: 10px 0; }
+.entries { list-style: none; margin: 6px 0 0; padding: 0; font-size: 14px; }
+.entries li { display: flex; justify-content: space-between; align-items: center; padding: 4px 0; border-bottom: 1px dotted var(--rule); color: var(--pencil); }
+.linkbtn { background: none; border: 0; padding: 4px 6px; color: var(--pencil); text-decoration: underline; font-size: 13px; min-height: 32px; }
+.checks { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 6px; margin-top: 8px; }
+.check { display: flex; align-items: center; gap: 10px; min-height: 44px; padding: 0 10px; border: 1px solid var(--rule); border-radius: 6px; background: var(--sheet); }
+.check input { width: 20px; height: 20px; accent-color: var(--ink); margin: 0; }
+.check:has(input:checked) { border-color: var(--ink); }
+
+/* Check-in */
+.scale { display: flex; gap: 6px; margin: 6px 0 14px; }
+.scale button { flex: 1; min-height: 44px; border: 1px solid var(--ink); border-radius: 6px; background: transparent; font-family: 'IBM Plex Mono', monospace; font-size: 15px; }
+.scale button[aria-pressed="true"] { background: var(--ink); color: var(--sheet); }
+.scale-label { display: flex; justify-content: space-between; font-size: 13px; }
+.scale-label .ends { color: var(--pencil); font-family: 'IBM Plex Mono', monospace; font-size: 11.5px; }
+label.field { display: block; font-size: 13px; font-weight: 600; margin: 0 0 4px; }
+textarea, input[type=text], input[type=number], input[type=time], input[type=email], input[type=password], select {
+  width: 100%; border: 1px solid var(--ink); border-radius: 6px; background: var(--sheet); padding: 10px 12px; min-height: 44px;
+}
+textarea { min-height: 64px; resize: vertical; line-height: 1.45; }
+.field-help { font-size: 12.5px; color: var(--pencil); margin: -2px 0 6px; }
+.gap { height: 12px; }
+
+/* Week grid */
+.domains { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; margin-bottom: 18px; }
+.domains .dsum { border-top: 3px solid var(--dc); padding-top: 6px; }
+.domains .dsum b { display: block; font-size: 13px; color: var(--dc); }
+.domains .dsum .n { font-family: 'IBM Plex Mono', monospace; font-size: 18px; }
+.grid { width: 100%; border-collapse: collapse; font-size: 14px; }
+.grid th, .grid td { padding: 7px 0; border-bottom: 1px solid var(--rule); text-align: center; }
+.grid th { font-family: 'IBM Plex Mono', monospace; font-size: 11px; font-weight: 400; color: var(--pencil); }
+.grid th.today { color: var(--ink); font-weight: 500; text-decoration: underline; text-underline-offset: 3px; }
+.grid td.pname, .grid th.pname { text-align: left; padding-right: 8px; }
+.grid td.pname { font-weight: 500; }
+.grid td.score { font-family: 'IBM Plex Mono', monospace; font-size: 12px; text-align: right; white-space: nowrap; padding-left: 6px; }
+.grid tr.dom td { padding-top: 16px; border-bottom: 1.5px solid var(--dc); font-size: 12px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--dc); text-align: left; }
+.cell { display: inline-block; width: 14px; height: 14px; border-radius: 2px; vertical-align: middle; }
+.cell.full { background: var(--ink); }
+.cell.min { border: 1.5px dashed var(--ink); }
+.cell.none { width: 4px; height: 4px; border-radius: 50%; background: var(--rule); }
+.cell.future { background: none; }
+.lost { color: var(--pencil); text-decoration: line-through; text-decoration-color: var(--rule); }
+.met { font-weight: 600; }
+.weeknav { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; }
+
+/* Bottom tabs */
+nav.tabs { position: fixed; left: 0; right: 0; bottom: 0; background: var(--paper); border-top: 1.5px solid var(--ink); padding-bottom: env(safe-area-inset-bottom); z-index: 5; }
+nav.tabs .wrap { display: grid; grid-template-columns: repeat(3, 1fr); }
+nav.tabs a { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 9px 0 10px; text-decoration: none; color: var(--pencil); font-size: 12.5px; }
+nav.tabs a svg { width: 22px; height: 22px; }
+nav.tabs a[aria-current="page"] { color: var(--ink); font-weight: 600; }
+
+/* Dialogs */
+dialog { border: 1.5px solid var(--ink); border-radius: 8px; background: var(--sheet); color: var(--ink); padding: 20px; width: min(420px, calc(100vw - 32px)); }
+dialog::backdrop { background: rgba(23, 23, 23, .35); }
+#auth { position: fixed; inset: 0; background: var(--paper); z-index: 10; display: grid; place-items: center; padding: 24px; }
+#auth form { width: min(380px, 100%); }
+.err { color: var(--rust); font-size: 14px; min-height: 20px; }
+#toast { position: fixed; left: 50%; bottom: calc(86px + env(safe-area-inset-bottom)); transform: translateX(-50%); background: var(--ink); color: var(--sheet); padding: 10px 16px; border-radius: 6px; font-size: 14px; z-index: 20; max-width: calc(100vw - 32px); }
+.small { font-size: 13px; }
+.muted { color: var(--pencil); }
+hr.rule { border: 0; border-top: 1px solid var(--rule); margin: 18px 0; }
+.setting-row { display: grid; grid-template-columns: 1fr auto; gap: 10px; align-items: center; padding: 10px 0; border-bottom: 1px solid var(--rule); }
+.setting-row input[type=number] { width: 76px; }
+.setting-row input[type=time] { width: 150px; }
+.setting-row .grow { min-width: 0; }
+.toggle { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; }
+.toggle input { width: 20px; height: 20px; accent-color: var(--ink); }
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <div class="brand" aria-label="You2">You<sup>2</sup></div>
+    <div class="dateline"><div id="dateline"></div><div id="status"></div></div>
+  </div>
+</header>
+
+<main class="wrap" id="view" tabindex="-1"></main>
+
+<nav class="tabs" aria-label="Sections">
+  <div class="wrap">
+    <a href="#today" data-tab="today"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="12" cy="12" r="4"></circle><path d="M12 2.5v2.5M12 19v2.5M2.5 12H5M19 12h2.5M5.3 5.3l1.8 1.8M16.9 16.9l1.8 1.8M5.3 18.7l1.8-1.8M16.9 7.1l1.8-1.8"></path></svg>Today</a>
+    <a href="#week" data-tab="week"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><rect x="3" y="4.5" width="18" height="16" rx="1.5"></rect><path d="M3 9.5h18M8 2.5v4M16 2.5v4M7 13.5h2M11 13.5h2M15 13.5h2M7 17h2M11 17h2"></path></svg>Week</a>
+    <a href="#me" data-tab="me"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="12" cy="8" r="3.5"></circle><path d="M4.5 20.5c1.2-3.8 4-5.5 7.5-5.5s6.3 1.7 7.5 5.5"></path></svg>Future self</a>
+  </div>
+</nav>
+
+<div id="auth" hidden>
+  <form id="authForm" autocomplete="on">
+    <div class="brand" style="font-size: 40px; margin-bottom: 6px">You<sup>2</sup></div>
+    <p class="sub" style="margin-bottom: 20px">Sign in with your Circle account to sync between your iPhone and PC.</p>
+    <label class="field" for="authEmail">Email</label>
+    <input id="authEmail" name="email" type="email" autocomplete="username" required>
+    <div class="gap"></div>
+    <label class="field" for="authPassword">Password</label>
+    <input id="authPassword" name="password" type="password" autocomplete="current-password" required>
+    <p class="err" id="authError" role="alert"></p>
+    <div class="stack">
+      <button class="btn primary" type="submit">Sign in</button>
+      <button class="btn quiet" type="button" id="useLocal">Use on this device only, without sync</button>
+    </div>
+  </form>
+</div>
+
+<div id="toast" role="status" hidden></div>
+
+<script type="module">
+import * as Y from './supabase/functions/_shared/you2-core.js';
+
+const $ = (s, el = document) => el.querySelector(s);
+const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const LS_KEY = 'you2-data';
+const TICK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.6 12.9c1.9 1.6 3.4 3.3 5 5.3 2.9-4.6 6.2-8.7 9.9-12.5"></path></svg>';
+
+let data = Y.normalize({});
+const ui = { tab: 'today', open: new Set(), weekOffset: 0, showAll: false };
+
+// ---------- Time ----------
+// ?now=2026-12-02T17:45 pretends it is that moment (for trying things out).
+const NOW_OVERRIDE = new URLSearchParams(location.search).get('now');
+function now() { return NOW_OVERRIDE ? new Date(NOW_OVERRIDE) : new Date(); }
+function clock() {
+  const d = now();
+  return { today: Y.dateKey(d), hm: `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`, date: d };
+}
+const fmtDay = (k, opts = { weekday: 'long', month: 'short', day: 'numeric' }) => Y.parseKey(k).toLocaleDateString(undefined, opts);
+const fmtTime = (hm) => { const [h, m] = hm.split(':').map(Number); return new Date(2000, 0, 1, h, m).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }); };
+
+// ---------- Changing the data ----------
+function dayRec(k) { return (data.days[k] ||= {}); }
+function setDone(k, id, val) {
+  const d = dayRec(k); d.done ||= {};
+  if (!val || d.done[id] === val) delete d.done[id]; else d.done[id] = val;
+  save(); render();
+}
+
+// ---------- Rendering ----------
+function boxes(done, target) {
+  let s = '';
+  for (let i = 0; i < Math.max(target, done); i++) s += `<i class="${i < Math.min(done, target) ? 'on' : i >= target ? 'extra' : ''}"></i>`;
+  return `<span class="boxes" aria-label="${done} of ${target} this week">${s}</span>`;
+}
+
+function practiceRow(p, k, st, opts = {}) {
+  const s = Y.status(data, k, p);
+  const open = ui.open.has(p.id);
+  const auto = !!p.auto;
+  return `<div class="row d-${p.domain} ${s ? 'is-done' : ''}" data-id="${p.id}">
+    <button class="tick ${s === 'min' ? 'min' : ''}" data-act="full" aria-pressed="${s === 'full'}" ${auto ? 'disabled' : ''}
+      aria-label="${esc(p.name)}: ${s === 'full' ? 'done, tap to undo' : s === 'min' ? 'minimum done, tap for full' : 'mark done'}">${TICK}</button>
+    <div class="grow">
+      <div class="name"><span class="dot" aria-hidden="true"></span>${esc(p.name)}${opts.mins && p.mins ? ` <span class="meta">${p.mins} min</span>` : ''}
+        ${st ? `<span class="meta">${boxes(st.done, st.target)}</span>` : ''}</div>
+      <div class="desc">${esc(s === 'min' ? `Minimum: ${p.min}` : p.full)}</div>
+      ${open ? `<div class="why">${esc(p.why || '')}${p.min ? `<span class="minline">Minimum version: ${esc(p.min)}. It counts.</span>` : ''}</div>` : ''}
+    </div>
+    <div class="side">
+      ${auto ? '' : `<button class="chip ${s === 'min' ? '' : 'ghost'}" data-act="min" aria-pressed="${s === 'min'}">Min</button>`}
+      <button class="iconbtn" data-act="why" aria-expanded="${open}" aria-label="Why ${esc(p.name)} works">?</button>
+    </div>
+  </div>`;
+}
+
+function renderToday() {
+  const { today, hm } = clock();
+  const stats = Y.weekStats(data, today);
+  const byId = Object.fromEntries(stats.map((x) => [x.p.id, x]));
+  const s = data.settings;
+  const hard = Y.hardStretch(data, today);
+  const off = Y.offTrack(data, today);
+  const morning = Y.morningSteps(data, today);
+  const mDone = morning.filter((p) => Y.status(data, today, p)).length;
+  const workout = Y.workoutFor(data, today);
+  const pick = Y.pivotPick(data, today);
+  const d = Y.day(data, today);
+  const pivotOn = hm >= minus(s.pivotTime, 30);
+  const morningFirst = hm < '12:00';
+  let html = '';
+
+  // The coach
+  html += `<section class="block" aria-label="Coach">
+    <p class="coach"><span class="marker">${esc(Y.coachLine(data, today, hm))}</span></p>
+    <div class="coach-by">${weekLine(stats)}</div>
+  </section>`;
+
+  if (hard) {
+    html += `<section class="block"><div class="card ink">
+      <p class="kicker">A hard stretch</p>
+      <p style="margin: 0 0 8px">Your mood has been 2 or lower on most of the last seven days. That's information, not failure. Minimum versions only this week, and it's worth talking to someone you trust (a friend, your doctor or a therapist) about how it has been.</p>
+    </div></section>`;
+  } else if (off.off) {
+    html += futureSelf(off, pick);
+  }
+
+  const morningHtml = `<section class="block" id="morning" aria-labelledby="mh">
+    <h2 class="rule" id="mh">Morning Hour <span class="aside">${fmtTime(s.morningTime)} · ${esc(Y.lc(workout.name))} day</span></h2>
+    <div class="progressline" aria-label="${mDone} of ${morning.length} steps done">${morning.map((p) => `<span class="${Y.status(data, today, p) ? 'on' : ''}"></span>`).join('')}</div>
+    <div class="rows">${morning.map((p) => practiceRow(p, today, byId[p.id], { mins: true })).join('')}</div>
+    ${resetRow(today, byId)}
+  </section>`;
+
+  const pivotHtml = renderPivot(today, hm, pick, d, pivotOn);
+  html += morningFirst ? morningHtml + pivotHtml : pivotHtml + morningHtml;
+
+  // Everything else for today
+  const morningIds = new Set([...morning.map((p) => p.id), 'house']);
+  const rest = Y.activePractices(data).filter((p) => !morningIds.has(p.id) && !p.auto);
+  const shown = ui.showAll ? rest : rest.filter((p) => !byId[p.id]?.met || Y.status(data, today, p));
+  html += `<section class="block" aria-labelledby="evh">
+    <h2 class="rule" id="evh">Evening &amp; anytime <span class="aside">${rest.filter((p) => Y.status(data, today, p)).length} today</span></h2>
+    <div class="rows">${shown.map((p) => practiceRow(p, today, byId[p.id])).join('')}</div>
+    ${rest.length > shown.length || ui.showAll ? `<button class="linkbtn" data-act="showall">${ui.showAll ? 'Hide targets already met' : `Show ${rest.length - shown.length} with this week's target met`}</button>` : ''}
+  </section>`;
+
+  html += renderFuel(today, byId);
+  html += renderCheckin(today, hm);
+  return html;
+}
+
+function resetRow(today, byId) {
+  const p = Y.practiceById(data, 'house');
+  if (!p || !p.active) return '';
+  return `<p class="kicker" style="margin-top: 16px">Then, 6:00–6:30</p><div class="rows">${practiceRow(p, today, byId.house, { mins: true })}</div>`;
+}
+
+function weekLine(stats) {
+  const done = stats.reduce((a, x) => a + x.done, 0);
+  const met = stats.filter((x) => x.met).length;
+  return `This week: ${met} of ${stats.length} targets met · ${done} practice${done === 1 ? '' : 's'} logged`;
+}
+
+function futureSelf(off, pick) {
+  const v = data.vision;
+  return `<section class="block" aria-label="Your future self"><div class="card attn">
+    <p class="kicker attn">The week is slipping · ${off.done} of ~${off.expected} by now</p>
+    ${v.why ? `<p class="small muted" style="margin: 0 0 6px">You wrote what you're building toward:</p>
+    <p class="quote">“${esc(v.why)}”</p>` : `<p style="margin: 0 0 10px">This is where your own words go: why you're doing this. <a href="#me">Write them under Future self</a>, and the coach will show them to you here.</p>`}
+    ${pick ? `<p style="margin: 0 0 10px"><b>One move gets the week back in reach:</b> ${esc(Y.lc(pick.p.name))}, ${pick.done} of ${pick.target}. Even the minimum: ${esc(Y.lc(pick.p.min))}.</p>
+      <div class="inline"><button class="btn attn small" data-act="pick-min" data-id="${pick.p.id}">Do the minimum now</button>
+      <a class="linkbtn" href="#me">Read your whole vision</a></div>` : ''}
+  </div></section>`;
+}
+
+function renderPivot(today, hm, pick, d, active) {
+  const s = data.settings;
+  const nsdr = Y.practiceById(data, 'nsdr');
+  const couch = d.pivot === 'couch';
+  const pickDone = pick ? false : true;
+  let inner;
+  const doneId = d.pivotDone && Y.status(data, today, Y.practiceById(data, d.pivotDone) || {}) ? d.pivotDone : null;
+  if (doneId) {
+    const dp = Y.practiceById(data, doneId);
+    inner = `<p class="kicker">Tonight's one thing</p>
+      <p class="pivot-pick d-${dp.domain}"><span class="dot" aria-hidden="true"></span> ${esc(dp.name)}: done.</p>
+      <p class="sub">That's the evening won. Everything else tonight is a bonus, not a debt.</p>
+      ${pick ? `<p class="small" style="margin: 0">If you have energy left: <b>${esc(Y.lc(pick.p.name))}</b>, even just ${esc(Y.lc(pick.p.min))}. <button class="linkbtn" data-act="pick-min" data-id="${pick.p.id}" data-bonus="1">Log it</button></p>` : ''}`;
+  } else if (couch) {
+    inner = `<p class="pivot-pick">Couch night, logged.</p>
+      <p class="sub">Honest data beats a perfect streak. The weekly review will look at the pattern, not tonight.</p>
+      <button class="btn quiet small" data-act="uncouch">Actually, I got up after all</button>`;
+  } else if (!pick) {
+    inner = `<p class="pivot-pick">Every evening target is met or done today.</p>
+      <p class="sub">Rest is the right call. Do something you enjoy and go to bed on time.</p>`;
+  } else {
+    const p = pick.p;
+    inner = `<p class="kicker">Tonight's one thing</p>
+      <p class="pivot-pick d-${p.domain}"><span class="dot" aria-hidden="true"></span> ${esc(p.name)}</p>
+      <p class="sub">${pick.done} of ${pick.target} this week, ${pick.left} day${pick.left === 1 ? '' : 's'} left${pick.winnable ? '' : ' (target out of reach, so this is about the habit, not the number)'}.</p>
+      <div class="stack">
+        ${nsdr && nsdr.active && !Y.status(data, today, nsdr) && p.id !== 'nsdr'
+          ? `<button class="btn" data-act="pivot-nsdr">First, change gear: 10-min NSDR<span class="btn-sub">Recovery from work, not another task. Lie down, eyes closed.</span></button>` : ''}
+        <button class="btn primary" data-act="pick-min" data-id="${p.id}">Start small: ${esc(p.min)}<span class="btn-sub">The minimum counts. Keep going only if you want to.</span></button>
+        <button class="btn" data-act="pick-full" data-id="${p.id}">Full version: ${esc(p.full)}</button>
+        <button class="btn quiet small" data-act="couch">Couch night. Log it honestly.</button>
+      </div>`;
+  }
+  return `<section class="block" id="pivot" aria-labelledby="pvh">
+    <h2 class="rule" id="pvh">The Pivot <span class="aside pivot-time">${fmtTime(s.pivotTime)}</span></h2>
+    ${active ? `<div class="card ${couch || pickDone || doneId ? 'ink' : 'attn'}">${inner}</div>`
+      : `<p class="sub">After work, when the couch pulls hardest. Tonight's one thing will be ${pick ? `<b>${esc(Y.lc(pick.p.name))}</b> (${pick.done} of ${pick.target} this week)` : 'rest'}, unless something else gets done first.</p>`}
+  </section>`;
+}
+function minus(hm, mins) { const [h, m] = hm.split(':').map(Number); const t = h * 60 + m - mins; return `${String(Math.floor(t / 60)).padStart(2, '0')}:${String(t % 60).padStart(2, '0')}`; }
+
+function renderFuel(today, byId) {
+  const s = data.settings, d = Y.day(data, today);
+  const total = Y.proteinTotal(data, today), target = Number(s.proteinTarget) || 110;
+  const pct = Math.min(100, Math.round((total / target) * 100));
+  const supps = s.supplements || [];
+  const sp = byId.protein, ss = byId.supps;
+  return `<section class="block d-physical" aria-labelledby="fh">
+    <h2 class="rule" id="fh">Fuel <span class="aside">vegan</span></h2>
+    <div class="inline" style="justify-content: space-between"><b>Protein</b><span class="mono small">${total} / ${target} g ${sp ? boxes(sp.done, sp.target) : ''}</span></div>
+    <div class="bar" role="progressbar" aria-label="Protein today" aria-valuemin="0" aria-valuemax="${target}" aria-valuenow="${total}"><span style="width: ${pct}%"></span></div>
+    <div class="foods">${Y.PROTEIN_FOODS.map((f, i) => `<button class="chip" data-act="food" data-i="${i}">${esc(f.name)} <span class="mono muted">+${f.g}</span></button>`).join('')}</div>
+    <form class="inline" data-form="protein" style="flex-wrap: nowrap">
+      <input type="text" name="name" placeholder="Something else" aria-label="Food" style="flex: 2">
+      <input type="number" name="g" placeholder="g" aria-label="Grams of protein" min="1" max="150" style="flex: 1; min-width: 70px">
+      <button class="btn small" type="submit">Add</button>
+    </form>
+    ${(d.protein || []).length ? `<ul class="entries">${d.protein.map((e, i) => `<li><span>${esc(e.name)}</span><span class="mono">${e.g} g <button class="linkbtn" data-act="unfood" data-i="${i}" aria-label="Remove ${esc(e.name)}">remove</button></span></li>`).join('')}</ul>` : ''}
+    <div class="inline" style="justify-content: space-between; margin-top: 18px"><b>Supplements</b><span class="mono small">${supps.filter((x) => d.supps?.[x]).length} / ${supps.length} ${ss ? boxes(ss.done, ss.target) : ''}</span></div>
+    <div class="checks">${supps.map((x) => `<label class="check"><input type="checkbox" data-supp="${esc(x)}" ${d.supps?.[x] ? 'checked' : ''}> ${esc(x)}</label>`).join('')}</div>
+    <p class="field-help" style="margin-top: 8px">Review the list with your doctor. Edit it under Future self → Settings.</p>
+  </section>`;
+}
+
+function scale(name, val, from, to, lo, hi, label) {
+  let b = '';
+  for (let i = from; i <= to; i++) b += `<button type="button" data-scale="${name}" data-v="${i}" aria-pressed="${val === i}">${i}</button>`;
+  return `<div class="scale-label"><b>${label}</b><span class="ends">${lo} → ${hi}</span></div>
+    <div class="scale" role="group" aria-label="${label}">${b}</div>`;
+}
+function renderCheckin(today, hm) {
+  const c = Y.day(data, today).checkin || {};
+  const s = data.settings;
+  return `<section class="block d-emotional" id="checkin" aria-labelledby="ch">
+    <h2 class="rule" id="ch">Check-in <span class="aside">${fmtTime(s.checkinTime)} · 60 seconds</span></h2>
+    ${hm < '15:00' && !c.mood ? '<p class="sub">Tonight: mood, energy, back, one win.</p>' : ''}
+    ${scale('mood', c.mood, 1, 5, 'low', 'great', 'Mood')}
+    ${scale('energy', c.energy, 1, 5, 'empty', 'full', 'Energy')}
+    ${scale('back', c.back, 0, 5, 'no pain', 'bad', 'Lower back')}
+    <label class="field" for="ciWin">One win today</label>
+    <textarea id="ciWin" data-ci="win" placeholder="Even a small one counts.">${esc(c.win || '')}</textarea>
+    <div class="gap"></div>
+    <label class="field" for="ciKind">What would you say to a friend who had your day?</label>
+    <textarea id="ciKind" data-ci="kind" placeholder="Say it to yourself.">${esc(c.kind || '')}</textarea>
+    <div class="gap"></div>
+    <label class="field" for="ciNote">Notes: food, events, anything that might affect mood</label>
+    <textarea id="ciNote" data-ci="note">${esc(c.note || '')}</textarea>
+  </section>`;
+}
+
+// ---------- Week ----------
+function renderWeek() {
+  const { today } = clock();
+  const ref = Y.addDays(today, ui.weekOffset * 7);
+  const days = Y.weekDays(ref);
+  const isThis = ui.weekOffset === 0;
+  const asOf = isThis ? today : days[6];
+  const stats = Y.weekStats(data, asOf);
+  const sum = Y.domainSummary(stats);
+  const counted = new Set(Y.weekFrame(data, asOf).counted); // days before you started stay blank
+  let html = `<div class="weeknav">
+    <button class="btn small quiet" data-act="wprev" aria-label="Previous week">← Prev</button>
+    <b>${isThis ? 'This week' : `Week of ${fmtDay(days[0], { month: 'short', day: 'numeric' })}`}</b>
+    <button class="btn small quiet" data-act="wnext" ${isThis ? 'disabled' : ''} aria-label="Next week">Next →</button>
+  </div>
+  <div class="domains">${sum.map((x) => `<div class="dsum d-${x.domain}"><b>${Y.DOMAINS[x.domain].label}</b><span class="n">${x.done}</span><span class="mono small muted">/${x.target}</span></div>`).join('')}</div>
+  <table class="grid"><thead><tr><th class="pname" scope="col">Practice</th>
+    ${days.map((k) => `<th scope="col" class="${k === today ? 'today' : ''}">${Y.parseKey(k).toLocaleDateString(undefined, { weekday: 'narrow' })}</th>`).join('')}
+    <th scope="col" style="text-align: right">Week</th></tr></thead><tbody>`;
+  for (const dom of Y.DOMAIN_ORDER) {
+    const rows = stats.filter((x) => x.p.domain === dom);
+    if (!rows.length) continue;
+    html += `<tr class="dom d-${dom}"><td colspan="9">${Y.DOMAINS[dom].label}</td></tr>`;
+    for (const x of rows) {
+      html += `<tr><td class="pname">${esc(x.p.name)}</td>${days.map((k) => {
+        if (k > today || !counted.has(k)) return '<td><span class="cell future"></span></td>';
+        const st = Y.status(data, k, x.p);
+        return `<td><span class="cell ${st || 'none'}" title="${st ? (st === 'min' ? 'minimum' : 'done') : 'not done'}"></span></td>`;
+      }).join('')}<td class="score ${x.met ? 'met' : !x.winnable ? 'lost' : ''}">${x.done}/${x.target}</td></tr>`;
+    }
+  }
+  html += `<tr class="dom d-emotional"><td colspan="9">Mood · energy · back</td></tr>`;
+  for (const [key, label] of [['mood', 'Mood'], ['energy', 'Energy'], ['back', 'Back pain']]) {
+    html += `<tr><td class="pname">${label}</td>${days.map((k) => `<td class="mono small">${Y.day(data, k).checkin?.[key] ?? '<span class="muted">·</span>'}</td>`).join('')}<td></td></tr>`;
+  }
+  html += `</tbody></table>
+  <p class="small muted" style="margin-top: 12px"><span class="cell full"></span> done &nbsp; <span class="cell min"></span> minimum version (counts) &nbsp; <span class="lost">2/5</span> target out of reach this week</p>`;
+  return html;
+}
+
+// ---------- Future self & settings ----------
+function renderMe() {
+  const v = data.vision, s = data.settings;
+  const all = Y.practices(data).filter((p) => !p.removed);
+  const days = [1, 2, 3, 4, 5, 6, 0];
+  const dn = (i) => new Date(2026, 10, 29 + i).toLocaleDateString(undefined, { weekday: 'short' }); // 29 Nov 2026 is a Sunday
+  const options = ['strength', 'cardio', 'mobility'].map((id) => Y.practiceById(data, id)).filter(Boolean);
+  return `<section class="block" aria-labelledby="fsh">
+    <h1 class="big" id="fsh">Future self</h1>
+    <p class="sub">In your own words. The coach shows you this when a week starts slipping.</p>
+    <label class="field" for="vWhy">Why now</label>
+    <textarea id="vWhy" data-vision="why" rows="5" placeholder="Why are you doing this? Write it the way you'd say it to yourself on a bad day.">${esc(v.why)}</textarea>
+    <div class="gap"></div>
+    <label class="field" for="vDay">An ordinary weekday, 12 months from now</label>
+    <textarea id="vDay" data-vision="day" rows="10" placeholder="From waking up to going to bed.">${esc(v.day)}</textarea>
+  </section>
+
+  <section class="block" aria-labelledby="nh">
+    <h2 class="rule" id="nh">Notifications</h2>
+    <div class="setting-row"><div class="grow"><b>Morning Hour starts</b></div><input type="time" data-set="morningTime" value="${s.morningTime}" aria-label="Morning Hour time"></div>
+    <div class="setting-row"><div class="grow"><b>The Pivot</b><div class="small muted">One concrete next action after work.</div></div><input type="time" data-set="pivotTime" value="${s.pivotTime}" aria-label="Pivot time"></div>
+    <div class="setting-row"><div class="grow"><b>Evening check-in</b></div><input type="time" data-set="checkinTime" value="${s.checkinTime}" aria-label="Check-in time"></div>
+    <p class="small muted" id="pushStatus" style="margin: 12px 0 8px"></p>
+    <div class="inline"><button class="btn small" id="pushToggle" data-act="push">Turn on notifications</button>
+      <button class="btn small quiet" data-act="pushtest" id="pushTest">Send a test</button></div>
+  </section>
+
+  <section class="block" aria-labelledby="rh">
+    <h2 class="rule" id="rh">Morning Hour rotation</h2>
+    <p class="sub">Every day: light → back &amp; core → <b>workout block</b> → meditation → journal. The workout block rotates:</p>
+    ${days.map((i) => `<div class="setting-row"><div class="grow">${dn(i)}</div>
+      <select data-rot="${i}" aria-label="${dn(i)} workout" style="width: 200px">${options.map((p) => `<option value="${p.id}" ${s.rotation[i] === p.id ? 'selected' : ''}>${esc(p.name)}</option>`).join('')}</select></div>`).join('')}
+  </section>
+
+  <section class="block" aria-labelledby="ph">
+    <h2 class="rule" id="ph">Practices &amp; weekly targets</h2>
+    <p class="sub">Days per week. Lower a target rather than miss it every week; pause what isn't for this season.</p>
+    ${Y.DOMAIN_ORDER.map((dom) => `<p class="kicker d-${dom}" style="margin-top: 14px"><span class="domain-label">${Y.DOMAINS[dom].label}</span></p>
+      ${all.filter((p) => p.domain === dom).map((p) => `<div class="setting-row d-${dom}">
+        <label class="toggle grow"><input type="checkbox" data-active="${p.id}" ${p.active ? 'checked' : ''}> <span>${esc(p.name)}${p.active ? '' : ' <span class="muted small">(paused)</span>'}</span></label>
+        <input type="number" min="1" max="7" data-target="${p.id}" value="${p.target}" aria-label="${esc(p.name)} days per week" ${p.active ? '' : 'disabled'}>
+      </div>`).join('')}`).join('')}
+  </section>
+
+  <section class="block" aria-labelledby="nuh">
+    <h2 class="rule" id="nuh">Nutrition</h2>
+    <div class="setting-row"><div class="grow"><b>Protein target (g/day)</b><div class="small muted">About 1.3 g per kg of body weight. Confirm with your doctor.</div></div><input type="number" min="40" max="250" data-set="proteinTarget" value="${s.proteinTarget}" aria-label="Protein target"></div>
+    <div class="gap"></div>
+    <label class="field" for="supps">Supplement list (comma separated)</label>
+    <input type="text" id="supps" data-set="supplements" value="${esc((s.supplements || []).join(', '))}">
+  </section>
+
+  <section class="block" aria-labelledby="ah">
+    <h2 class="rule" id="ah">Account &amp; data</h2>
+    <p class="small" id="acct"></p>
+    <div class="setting-row"><div class="grow"><b>Appearance</b></div>
+      <select data-theme-pick aria-label="Appearance" style="width: 160px">${['auto', 'light', 'dark'].map((t) => `<option value="${t}" ${(localStorage.getItem('you2-theme') || 'auto') === t ? 'selected' : ''}>${t === 'auto' ? 'Match device' : t === 'light' ? 'Paper' : 'Night paper'}</option>`).join('')}</select></div>
+    <div class="inline" style="margin-top: 12px">
+      <button class="btn small quiet" data-act="export">Download a backup</button>
+      <button class="btn small quiet" data-act="signout" id="signOutBtn">Sign out</button>
+      <button class="btn small quiet" data-act="signin" id="signInBtn">Sign in to sync</button>
+    </div>
+  </section>`;
+}
+
+function render() {
+  const { today } = clock();
+  $('#dateline').textContent = fmtDay(today);
+  document.querySelectorAll('nav.tabs a').forEach((a) => a.setAttribute('aria-current', a.dataset.tab === ui.tab ? 'page' : 'false'));
+  const view = $('#view');
+  // Keep the place you were reading when the page redraws.
+  const y = window.scrollY;
+  view.innerHTML = ui.tab === 'week' ? renderWeek() : ui.tab === 'me' ? renderMe() : renderToday();
+  window.scrollTo(0, y);
+  if (ui.tab === 'me') { showPushStatus(); showAccount(); }
+  setStatus();
+}
+
+// ---------- Interaction ----------
+$('#view').addEventListener('click', (e) => {
+  const b = e.target.closest('[data-act], [data-scale]');
+  if (!b) return;
+  const { today } = clock();
+  if (b.dataset.scale) {
+    const d = dayRec(today); d.checkin ||= {};
+    const v = Number(b.dataset.v);
+    if (d.checkin[b.dataset.scale] === v) delete d.checkin[b.dataset.scale]; else d.checkin[b.dataset.scale] = v;
+    save(); render(); return;
+  }
+  const id = b.closest('[data-id]')?.dataset.id || b.dataset.id;
+  switch (b.dataset.act) {
+    case 'full': setDone(today, id, Y.status(data, today, Y.practiceById(data, id)) === 'full' ? null : 'full'); break;
+    case 'min': setDone(today, id, 'min'); break;
+    case 'why': ui.open.has(id) ? ui.open.delete(id) : ui.open.add(id); render(); break;
+    case 'showall': ui.showAll = !ui.showAll; render(); break;
+    case 'pick-min': case 'pick-full': {
+      const d = dayRec(today); d.done ||= {};
+      d.done[id] = b.dataset.act === 'pick-full' ? 'full' : (d.done[id] === 'full' ? 'full' : 'min');
+      delete d.pivot;
+      if (!b.dataset.bonus) d.pivotDone = id;
+      save(); render();
+      toast(b.dataset.bonus ? 'Bonus logged.' : b.dataset.act === 'pick-full' ? 'Logged. That is a vote for who you are becoming.' : 'Started. Keep going if you want to; it already counts.');
+      break;
+    }
+    case 'pivot-nsdr': dayRec(today).done ||= {}; dayRec(today).done.nsdr = 'min'; save(); render(); toast('NSDR logged. Now the one thing.'); break;
+    case 'couch': dayRec(today).pivot = 'couch'; save(); render(); break;
+    case 'uncouch': delete dayRec(today).pivot; save(); render(); break;
+    case 'food': { const f = Y.PROTEIN_FOODS[Number(b.dataset.i)]; (dayRec(today).protein ||= []).push({ name: f.name, g: f.g }); save(); render(); break; }
+    case 'unfood': dayRec(today).protein.splice(Number(b.dataset.i), 1); save(); render(); break;
+    case 'wprev': ui.weekOffset--; render(); break;
+    case 'wnext': ui.weekOffset = Math.min(0, ui.weekOffset + 1); render(); break;
+    case 'push': togglePush(); break;
+    case 'pushtest': testPush(); break;
+    case 'export': exportData(); break;
+    case 'signout': signOut(); break;
+    case 'signin': lsSet(LOCAL_ONLY, null); startSync(); break;
+  }
+});
+$('#view').addEventListener('submit', (e) => {
+  const f = e.target.closest('[data-form="protein"]');
+  if (!f) return;
+  e.preventDefault();
+  const g = Math.round(Number(f.g.value));
+  if (!(g > 0)) return f.g.focus();
+  (dayRec(clock().today).protein ||= []).push({ name: f.name.value.trim() || 'Other', g });
+  save(); render();
+});
+$('#view').addEventListener('change', (e) => {
+  const t = e.target, { today } = clock();
+  if (t.dataset.supp) { const d = dayRec(today); d.supps ||= {}; if (t.checked) d.supps[t.dataset.supp] = true; else delete d.supps[t.dataset.supp]; save(); render(); }
+  else if (t.dataset.ci) { const d = dayRec(today); d.checkin ||= {}; const v = t.value.trim(); if (v) d.checkin[t.dataset.ci] = v; else delete d.checkin[t.dataset.ci]; save(); }
+  else if (t.dataset.vision) { data.vision[t.dataset.vision] = t.value.trim(); save(); }
+  else if (t.dataset.set) {
+    const k = t.dataset.set;
+    data.settings[k] = k === 'proteinTarget' ? Math.max(40, Number(t.value) || 110)
+      : k === 'supplements' ? t.value.split(',').map((x) => x.trim()).filter(Boolean) : t.value;
+    save(); if (/Time$/.test(k)) saveServerSettings();
+  }
+  else if (t.dataset.rot) { data.settings.rotation[t.dataset.rot] = t.value; save(); }
+  else if (t.dataset.active) { (data.practices[t.dataset.active] ||= {}).active = t.checked; save(); render(); }
+  else if (t.dataset.target) { (data.practices[t.dataset.target] ||= {}).target = Math.min(7, Math.max(1, Math.round(Number(t.value)) || 1)); save(); }
+  else if (t.hasAttribute('data-theme-pick')) { localStorage.setItem('you2-theme', t.value); applyTheme(); }
+});
+
+function route() {
+  const h = location.hash.replace('#', '') || 'today';
+  ui.tab = ['week', 'me'].includes(h) ? h : 'today';
+  render();
+  // A notification opens a section: jump there once the fonts have settled the layout.
+  if (h === 'pivot' || h === 'checkin' || h === 'morning') document.fonts.ready.then(() => document.getElementById(h)?.scrollIntoView({ block: 'start' }));
+  else window.scrollTo(0, 0);
+}
+window.addEventListener('hashchange', route);
+if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
+
+let toastTimer;
+function toast(msg) { const t = $('#toast'); t.textContent = msg; t.hidden = false; clearTimeout(toastTimer); toastTimer = setTimeout(() => { t.hidden = true; }, 3200); }
+function applyTheme() { const t = localStorage.getItem('you2-theme') || 'auto'; if (t === 'auto') document.documentElement.removeAttribute('data-theme'); else document.documentElement.dataset.theme = t; }
+function exportData() {
+  const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+  const a = Object.assign(document.createElement('a'), { href: URL.createObjectURL(blob), download: `you2-backup-${clock().today}.json` });
+  a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+}
+
+// ---------- Saving & sync (same design as Circle: one row per user, revision-checked) ----------
+const cfg = window.YOU2_CONFIG || {};
+const syncEnabled = !!(cfg.supabaseUrl && cfg.supabaseKey);
+const SUPABASE_JS = 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/+esm';
+const SK = { base: 'you2-sync-base', rev: 'you2-sync-rev', dirty: 'you2-sync-dirty', user: 'you2-sync-user' };
+const LOCAL_ONLY = 'you2-local-only';
+const sync = { client: null, user: null, rev: 0, base: null, dirty: false, busy: false, again: false, state: 'synced' };
+let saveTimer;
+const lsGet = (k) => { try { return localStorage.getItem(k); } catch (e) { return null; } };
+const lsSet = (k, v) => { try { v == null ? localStorage.removeItem(k) : localStorage.setItem(k, v); } catch (e) {} };
+const canon = (v) => JSON.stringify(v, (k, x) => x && typeof x === 'object' && !Array.isArray(x) ? Object.fromEntries(Object.keys(x).sort().map((key) => [key, x[key]])) : x);
+
+function loadLocal() { try { const raw = lsGet(LS_KEY); if (raw) data = Y.normalize(JSON.parse(raw)); } catch (e) { console.warn(e); } }
+function save() {
+  lsSet(LS_KEY, JSON.stringify(data));
+  if (!lsGet(SK.user)) return setStatus();
+  sync.dirty = true; storeSyncState();
+  if (!sync.user) return setStatus('offline');
+  setStatus('syncing');
+  clearTimeout(saveTimer); saveTimer = setTimeout(syncNow, 800);
+}
+function setStatus(state) {
+  if (state) sync.state = state;
+  const s = lsGet(SK.user) ? sync.state : 'local';
+  const el = $('#status');
+  el.textContent = { local: 'on this device', syncing: 'syncing…', synced: 'synced', offline: 'offline · will sync' }[s];
+  el.classList.toggle('warn', s === 'offline');
+}
+function loadSyncState() {
+  sync.rev = Number(lsGet(SK.rev)) || 0; sync.dirty = lsGet(SK.dirty) === '1';
+  try { sync.base = JSON.parse(lsGet(SK.base) || 'null'); } catch (e) { sync.base = null; }
+}
+function storeSyncState() { lsSet(SK.rev, String(sync.rev)); lsSet(SK.dirty, sync.dirty ? '1' : '0'); lsSet(SK.base, sync.base ? JSON.stringify(sync.base) : null); }
+
+async function syncNow() {
+  if (!sync.user) return;
+  if (sync.busy) { sync.again = true; return; }
+  sync.busy = true; clearTimeout(saveTimer); setStatus('syncing');
+  const db = sync.client.from('you2_data');
+  try {
+    for (let attempt = 0; attempt < 4; attempt++) {
+      const { data: row, error } = await db.select('data, revision').eq('user_id', sync.user.id).maybeSingle();
+      if (error) throw error;
+      if (!row) {
+        const sent = structuredClone(data);
+        const { error: err } = await db.insert({ user_id: sync.user.id, data: sent, revision: 1 });
+        if (err?.code === '23505') continue;
+        if (err) throw err;
+        sync.rev = 1; sync.base = sent; sync.dirty = canon(data) !== canon(sent); storeSyncState();
+        if (!sync.dirty) break; continue;
+      }
+      if (row.revision !== sync.rev) {
+        const remote = Y.normalize(row.data);
+        data = sync.dirty ? Y.mergeDocs(sync.base, data, remote) : structuredClone(remote);
+        sync.base = remote; sync.rev = row.revision;
+        lsSet(LS_KEY, JSON.stringify(data)); storeSyncState(); render();
+      }
+      if (!sync.dirty) break;
+      const sent = structuredClone(data);
+      const { data: rows, error: err } = await db.update({ data: sent, revision: sync.rev + 1, updated_at: new Date().toISOString() })
+        .eq('user_id', sync.user.id).eq('revision', sync.rev).select('revision');
+      if (err) throw err;
+      if (rows.length) { sync.rev += 1; sync.base = sent; sync.dirty = canon(data) !== canon(sent); storeSyncState(); if (!sync.dirty) break; }
+    }
+    if (sync.dirty) sync.again = true;
+    setStatus(sync.dirty ? 'syncing' : 'synced');
+  } catch (e) {
+    console.warn('Sync failed', e); setStatus('offline');
+  } finally {
+    sync.busy = false;
+    if (sync.again) { sync.again = false; saveTimer = setTimeout(syncNow, 1500); }
+  }
+}
+async function startSync() {
+  if (!syncEnabled || lsGet(LOCAL_ONLY)) return setStatus();
+  try {
+    const { createClient } = await import(SUPABASE_JS);
+    // A storage key of its own, so signing in or out of Circle on this device doesn't affect You2.
+    sync.client = createClient(cfg.supabaseUrl, cfg.supabaseKey, { auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: false, storageKey: 'you2-auth' } });
+  } catch (e) {
+    console.warn(e);
+    if (lsGet(SK.user)) { loadSyncState(); return setStatus('offline'); }
+    return showAuth('Connect to the internet to sign in, or use You2 on this device only.');
+  }
+  sync.client.auth.onAuthStateChange((event) => { if (event === 'SIGNED_OUT' && sync.user) finishSignOut(); });
+  const { data: { session } } = await sync.client.auth.getSession();
+  if (session) onSignedIn(session.user); else showAuth();
+}
+function onSignedIn(user) {
+  const prev = lsGet(SK.user);
+  if (prev && prev !== user.id) { data = Y.normalize({}); lsSet(LS_KEY, null); [SK.base, SK.rev, SK.dirty].forEach((k) => lsSet(k, null)); }
+  lsSet(SK.user, user.id); lsSet(LOCAL_ONLY, null);
+  sync.user = user; loadSyncState();
+  if (!prev && Object.keys(data.days).length) sync.dirty = true; // first sign-in here: merge what this device has
+  $('#auth').hidden = true; render(); syncNow(); saveServerSettings();
+}
+function showAuth(message = '') { $('#authError').textContent = message; $('#auth').hidden = false; setTimeout(() => $('#authForm').email.focus(), 50); }
+$('#authForm').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const f = e.target, btn = f.querySelector('button[type=submit]');
+  btn.disabled = true; $('#authError').textContent = '';
+  try {
+    const { data: res, error } = await sync.client.auth.signInWithPassword({ email: f.email.value.trim(), password: f.password.value });
+    if (error) throw error;
+    f.reset(); onSignedIn(res.user);
+  } catch (err) {
+    $('#authError').textContent = /invalid/i.test(err.message) ? "That email and password don't match." : `Couldn't sign in: ${err.message}`;
+  } finally { btn.disabled = false; }
+});
+$('#useLocal').addEventListener('click', () => { lsSet(LOCAL_ONLY, '1'); $('#auth').hidden = true; render(); });
+async function signOut() {
+  if (!sync.user) return;
+  if (!confirm(sync.dirty ? "Some changes on this device haven't synced yet and will be lost. Sign out anyway?" : 'Sign out? Your data stays safe in the cloud.')) return;
+  try { await sync.client.auth.signOut({ scope: 'local' }); } catch (e) { console.warn(e); }
+  finishSignOut();
+}
+function finishSignOut() {
+  sync.user = null;
+  [LS_KEY, SK.base, SK.rev, SK.dirty, SK.user].forEach((k) => lsSet(k, null));
+  data = Y.normalize({}); render(); showAuth();
+}
+function showAccount() {
+  const a = $('#acct'); if (!a) return;
+  a.textContent = sync.user ? `Signed in as ${sync.user.email}. Syncs with your other devices.` : 'Not signed in: your data is only on this device.';
+  $('#signOutBtn').hidden = !sync.user; $('#signInBtn').hidden = !!sync.user || !syncEnabled;
+}
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') { syncNow(); render(); } });
+window.addEventListener('online', () => syncNow());
+setInterval(() => { if (document.visibilityState === 'visible') { syncNow(); } }, 5 * 60 * 1000);
+// Redraw on the minute, so the Pivot appears at its time without a reload.
+setInterval(() => { if (document.visibilityState === 'visible' && !document.activeElement?.matches('textarea, input')) render(); }, 60 * 1000);
+
+// ---------- Notifications ----------
+const pushSupported = () => 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window;
+const b64uBytes = (s) => { const b = atob((s + '==='.slice((s.length + 3) % 4)).replace(/-/g, '+').replace(/_/g, '/')); return Uint8Array.from(b, (c) => c.charCodeAt(0)); };
+async function currentSubscription() { if (!pushSupported()) return null; const reg = await navigator.serviceWorker.getRegistration(); return reg ? reg.pushManager.getSubscription() : null; }
+async function showPushStatus() {
+  const st = $('#pushStatus'), btn = $('#pushToggle'), test = $('#pushTest');
+  if (!st) return;
+  if (!sync.user) { st.textContent = 'Sign in to get notifications: they come from the server.'; btn.hidden = test.hidden = true; return; }
+  if (!pushSupported()) {
+    st.textContent = /iPhone|iPad/.test(navigator.userAgent) ? 'On iPhone, open You2 from its Home Screen icon (Safari: Share → Add to Home Screen), then turn notifications on here.' : "This browser can't receive notifications.";
+    btn.hidden = test.hidden = true; return;
+  }
+  if (Notification.permission === 'denied') { st.textContent = 'Notifications are blocked for You2. Allow them in your device settings, then come back.'; btn.hidden = test.hidden = true; return; }
+  const sub = await currentSubscription();
+  st.textContent = sub ? 'Notifications are on for this device.' : 'Notifications are off for this device.';
+  btn.hidden = false; test.hidden = !sub;
+  btn.textContent = sub ? 'Turn off on this device' : 'Turn on notifications';
+  btn.classList.toggle('primary', !sub);
+}
+async function saveServerSettings() {
+  if (!sync.user) return;
+  const s = data.settings;
+  const { error } = await sync.client.from('you2_settings').upsert({
+    user_id: sync.user.id, time_zone: Intl.DateTimeFormat().resolvedOptions().timeZone,
+    morning_time: s.morningTime, pivot_time: s.pivotTime, checkin_time: s.checkinTime, updated_at: new Date().toISOString(),
+  }, { onConflict: 'user_id' });
+  if (error) console.warn('Settings not saved', error);
+}
+async function togglePush() {
+  const btn = $('#pushToggle'); btn.disabled = true;
+  try {
+    const existing = await currentSubscription();
+    if (existing) {
+      await sync.client.from('you2_push_subscriptions').delete().eq('endpoint', existing.endpoint);
+      await existing.unsubscribe();
+    } else {
+      if (await Notification.requestPermission() !== 'granted') return showPushStatus();
+      const reg = await navigator.serviceWorker.ready;
+      const sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: b64uBytes(cfg.vapidPublicKey) });
+      const j = sub.toJSON();
+      await sync.client.from('you2_push_subscriptions').delete().eq('endpoint', j.endpoint);
+      const { error } = await sync.client.from('you2_push_subscriptions').insert({ user_id: sync.user.id, endpoint: j.endpoint, p256dh: j.keys.p256dh, auth: j.keys.auth, user_agent: navigator.userAgent.slice(0, 200) });
+      if (error) throw error;
+      await saveServerSettings();
+      toast('Notifications are on. Tap "Send a test" to try one.');
+    }
+  } catch (err) { console.warn(err); toast(`Couldn't change notifications: ${err.message}`); }
+  finally { btn.disabled = false; showPushStatus(); }
+}
+async function testPush() {
+  const { data: res, error } = await sync.client.functions.invoke('you2-notify', { body: { action: 'test' } });
+  if (error) return toast(`Couldn't send: ${error.message}`);
+  toast(res.sent ? 'Sent. It should arrive in a few seconds.' : 'No device has notifications on yet.');
+}
+
+// ---------- Start ----------
+applyTheme();
+loadLocal();
+route();
+startSync();
+if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch((e) => console.warn(e));
+</script>
+</body>
+</html>
