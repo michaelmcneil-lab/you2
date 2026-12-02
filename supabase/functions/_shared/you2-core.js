@@ -146,6 +146,9 @@ export const DEFAULT_VISION = { day: '', why: '' };
 export const DEFAULT_SETTINGS = {
   morningTime: '05:00', pivotTime: '17:30', checkinTime: '20:30',
   proteinTarget: 110, supplements: DEFAULT_SUPPLEMENTS, rotation: DEFAULT_ROTATION,
+  // Meds: names live only in your own data. A daily checklist, apart from supplements and
+  // weekly targets; one reminder at medsTime if any aren't ticked.
+  meds: [], medsTime: '09:00',
 };
 
 // ---------- Dates (local calendar days as "YYYY-MM-DD"; weeks run Monday to Sunday) ----------
@@ -167,6 +170,7 @@ export function normalize(raw) {
   d.settings = { ...DEFAULT_SETTINGS, ...(isObj(d.settings) ? d.settings : {}) };
   d.settings.rotation = { ...DEFAULT_ROTATION, ...(isObj(d.settings.rotation) ? d.settings.rotation : {}) };
   if (!Array.isArray(d.settings.supplements)) d.settings.supplements = [...DEFAULT_SUPPLEMENTS];
+  if (!Array.isArray(d.settings.meds)) d.settings.meds = [];
   // Practices are kept by id (not as a list) so two devices' edits merge cleanly.
   // Only what you change is stored; the rest comes from the defaults above.
   d.practices = isObj(d.practices) ? d.practices : {};
@@ -186,6 +190,11 @@ export const activePractices = (doc) => practices(doc).filter((p) => p.active &&
 export const practiceById = (doc, id) => practices(doc).find((p) => p.id === id);
 
 export function day(doc, k) { return doc.days[k] || {}; }
+export function medsStatus(doc, k) {
+  const list = doc.settings.meds || [], d = day(doc, k);
+  const taken = list.filter((m) => d.meds?.[m]).length;
+  return { taken, total: list.length, all: list.length > 0 && taken === list.length };
+}
 export const proteinTotal = (doc, k) => (day(doc, k).protein || []).reduce((s, e) => s + (Number(e.g) || 0), 0);
 
 // How a practice went on a day: 'full', 'min' or null. Auto practices come from what you logged.

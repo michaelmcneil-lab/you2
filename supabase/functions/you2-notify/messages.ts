@@ -42,3 +42,15 @@ export function checkinMessage(doc: Doc, today: string): Payload | null {
   if (Y.day(doc, today).checkin?.mood) return null;
   return { title: "60-second check-in", body: "Mood, energy, back, one win. Then lights out on time.", url: `${APP_URL}#checkin`, tag: "checkin" };
 }
+
+// Meds: names never appear in the notification (it shows on the lock screen).
+export function medsMessage(doc: Doc, today: string): Payload | null {
+  const m = Y.medsStatus(doc, today);
+  if (!m.total || m.all) return null;
+  const left = m.total - m.taken;
+  return {
+    title: "Meds",
+    body: m.taken ? `${left} of ${m.total} not logged yet today.` : `Not logged yet today. Tap to tick them off.`,
+    url: `${APP_URL}#meds`, tag: "meds",
+  };
+}

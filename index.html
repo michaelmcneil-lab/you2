@@ -340,7 +340,11 @@ function renderToday() {
   </section>`;
 
   const pivotHtml = renderPivot(today, hm, pick, d, pivotOn);
+  const meds = Y.medsStatus(data, today);
+  const medsHtml = renderMeds(today, hm, meds);
+  if (meds.total && !meds.all && hm >= s.medsTime) html += medsHtml; // overdue: right under the coach
   html += morningFirst ? morningHtml + pivotHtml : pivotHtml + morningHtml;
+  if (!(meds.total && !meds.all && hm >= s.medsTime)) html += medsHtml;
 
   // Everything else for today
   const morningIds = new Set([...morning.map((p) => p.id), 'house']);
@@ -355,6 +359,18 @@ function renderToday() {
   html += renderFuel(today, byId);
   html += renderCheckin(today, hm);
   return html;
+}
+
+// Meds: a plain daily checklist. Not a practice, not in the targets or the coach's numbers.
+function renderMeds(today, hm, m) {
+  const list = data.settings.meds || [];
+  const d = Y.day(data, today);
+  const late = m.total && !m.all && hm >= data.settings.medsTime;
+  return `<section class="block" id="meds" aria-labelledby="mdh">
+    <h2 class="rule" id="mdh">Meds <span class="aside ${late ? 'pivot-time' : ''}">${m.total ? `${m.taken} / ${m.total}` : ''}${late ? ' · not logged yet' : ''}</span></h2>
+    ${list.length ? `<div class="checks">${list.map((x) => `<label class="check"><input type="checkbox" data-med="${esc(x)}" ${d.meds?.[x] ? 'checked' : ''}> ${esc(x)}</label>`).join('')}</div>`
+      : '<p class="sub">Add your daily meds under Future self → Meds. They stay separate from supplements and never count toward a target.</p>'}
+  </section>`;
 }
 
 function resetRow(today, byId) {
@@ -502,6 +518,14 @@ function renderWeek() {
       }).join('')}<td class="score ${x.met ? 'met' : !x.winnable ? 'lost' : ''}">${x.done}/${x.target}</td></tr>`;
     }
   }
+  if ((data.settings.meds || []).length) {
+    html += `<tr class="dom"><td colspan="9" style="color: var(--ink); border-bottom-color: var(--ink)">Meds</td></tr>
+      <tr><td class="pname">Taken</td>${days.map((k) => {
+        if (k > today || !counted.has(k)) return '<td></td>';
+        const m = Y.medsStatus(data, k);
+        return `<td class="mono small">${m.all ? '✓' : m.taken ? `${m.taken}/${m.total}` : '<span class="muted">·</span>'}</td>`;
+      }).join('')}<td></td></tr>`;
+  }
   html += `<tr class="dom d-emotional"><td colspan="9">Mood · energy · back</td></tr>`;
   for (const [key, label] of [['mood', 'Mood'], ['energy', 'Energy'], ['back', 'Back pain']]) {
     html += `<tr><td class="pname">${label}</td>${days.map((k) => `<td class="mono small">${Y.day(data, k).checkin?.[key] ?? '<span class="muted">·</span>'}</td>`).join('')}<td></td></tr>`;
@@ -561,6 +585,14 @@ function renderMe() {
     <div class="gap"></div>
     <label class="field" for="supps">Supplement list (comma separated)</label>
     <input type="text" id="supps" data-set="supplements" value="${esc((s.supplements || []).join(', '))}">
+  </section>
+
+  <section class="block" aria-labelledby="mdsh">
+    <h2 class="rule" id="mdsh">Meds</h2>
+    <p class="sub">A daily checklist, kept apart from supplements and from every weekly target. Names stay in your own data, and reminders never show them.</p>
+    <label class="field" for="medsList">Daily meds (comma separated)</label>
+    <input type="text" id="medsList" data-set="meds" value="${esc((s.meds || []).join(', '))}">
+    <div class="setting-row"><div class="grow"><b>Reminder if not logged by</b><div class="small muted">Sent only when a med isn't ticked yet.</div></div><input type="time" data-set="medsTime" value="${s.medsTime}" aria-label="Meds reminder time"></div>
   </section>
 
   <section class="block" aria-labelledby="ah">
@@ -640,14 +672,15 @@ $('#view').addEventListener('submit', (e) => {
 });
 $('#view').addEventListener('change', (e) => {
   const t = e.target, { today } = clock();
-  if (t.dataset.supp) { const d = dayRec(today); d.supps ||= {}; if (t.checked) d.supps[t.dataset.supp] = true; else delete d.supps[t.dataset.supp]; save(); render(); }
+  if (t.dataset.med) { const d = dayRec(today); d.meds ||= {}; if (t.checked) d.meds[t.dataset.med] = true; else delete d.meds[t.dataset.med]; save(); render(); }
+  else if (t.dataset.supp) { const d = dayRec(today); d.supps ||= {}; if (t.checked) d.supps[t.dataset.supp] = true; else delete d.supps[t.dataset.supp]; save(); render(); }
   else if (t.dataset.ci) { const d = dayRec(today); d.checkin ||= {}; const v = t.value.trim(); if (v) d.checkin[t.dataset.ci] = v; else delete d.checkin[t.dataset.ci]; save(); }
   else if (t.dataset.vision) { data.vision[t.dataset.vision] = t.value.trim(); save(); }
   else if (t.dataset.set) {
     const k = t.dataset.set;
     data.settings[k] = k === 'proteinTarget' ? Math.max(40, Number(t.value) || 110)
-      : k === 'supplements' ? t.value.split(',').map((x) => x.trim()).filter(Boolean) : t.value;
-    save(); if (/Time$/.test(k)) saveServerSettings();
+      : k === 'supplements' || k === 'meds' ? t.value.split(',').map((x) => x.trim()).filter(Boolean) : t.value;
+    save(); if (/Time$/.test(k) || k === 'meds') saveServerSettings();
   }
   else if (t.dataset.rot) { data.settings.rotation[t.dataset.rot] = t.value; save(); }
   else if (t.dataset.active) { (data.practices[t.dataset.active] ||= {}).active = t.checked; save(); render(); }
@@ -660,7 +693,7 @@ function route() {
   ui.tab = ['week', 'me'].includes(h) ? h : 'today';
   render();
   // A notification opens a section: jump there once the fonts have settled the layout.
-  if (h === 'pivot' || h === 'checkin' || h === 'morning') document.fonts.ready.then(() => document.getElementById(h)?.scrollIntoView({ block: 'start' }));
+  if (['pivot', 'checkin', 'morning', 'meds'].includes(h)) document.fonts.ready.then(() => document.getElementById(h)?.scrollIntoView({ block: 'start' }));
   else window.scrollTo(0, 0);
 }
 window.addEventListener('hashchange', route);
@@ -834,6 +867,10 @@ async function saveServerSettings() {
     morning_time: s.morningTime, pivot_time: s.pivotTime, checkin_time: s.checkinTime, updated_at: new Date().toISOString(),
   }, { onConflict: 'user_id' });
   if (error) console.warn('Settings not saved', error);
+  // The meds reminder, saved on its own so the other notifications never depend on it.
+  const { error: e2 } = await sync.client.from('you2_settings')
+    .update({ meds_time: s.medsTime, meds_on: (s.meds || []).length > 0 }).eq('user_id', sync.user.id);
+  if (e2) console.warn('Meds reminder not saved', e2);
 }
 async function togglePush() {
   const btn = $('#pushToggle'); btn.disabled = true;

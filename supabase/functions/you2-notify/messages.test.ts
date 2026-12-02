@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import * as Y from "../_shared/you2-core.js";
-import { checkinMessage, morningMessage, pivotMessage } from "./messages.ts";
+import { checkinMessage, medsMessage, morningMessage, pivotMessage } from "./messages.ts";
 
 const WED = "2026-12-02";
 
@@ -27,4 +27,14 @@ Deno.test("no check-in reminder once it's done", () => {
   const doc = Y.normalize({ days: { [WED]: { checkin: { mood: 3 } } } });
   assert.equal(checkinMessage(doc, WED), null);
   assert.ok(checkinMessage(Y.normalize({}), WED));
+});
+
+Deno.test("the meds reminder counts what's left and never names a med", () => {
+  const doc = Y.normalize({ settings: { meds: ["Alpha", "Beta", "Gamma"] }, days: { [WED]: { meds: { Alpha: true } } } });
+  const msg = medsMessage(doc, WED)!;
+  assert.equal(msg.body, "2 of 3 not logged yet today.");
+  assert.doesNotMatch(msg.title + msg.body, /Alpha|Beta|Gamma/);
+  doc.days[WED].meds = { Alpha: true, Beta: true, Gamma: true };
+  assert.equal(medsMessage(doc, WED), null);
+  assert.equal(medsMessage(Y.normalize({}), WED), null); // no meds listed
 });

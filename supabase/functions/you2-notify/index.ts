@@ -14,7 +14,7 @@
 import { createClient } from "npm:@supabase/supabase-js@2.117.3";
 import webpush from "npm:web-push@3.6.7";
 import * as Y from "../_shared/you2-core.js";
-import { APP_URL, checkinMessage, morningMessage, type Payload, pivotMessage } from "./messages.ts";
+import { APP_URL, checkinMessage, medsMessage, morningMessage, type Payload, pivotMessage } from "./messages.ts";
 
 const SUPABASE_URL = Deno.env.get("SUPABASE_URL")!;
 const SERVICE_KEY = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
@@ -40,6 +40,8 @@ type Settings = {
   morning_time: string; pivot_time: string; checkin_time: string;
   morning_on: boolean; pivot_on: boolean; checkin_on: boolean;
   last_morning: string | null; last_pivot: string | null; last_checkin: string | null;
+  // Added by meds.sql; absent until it has run, and then the meds reminder is simply skipped.
+  meds_time?: string; meds_on?: boolean; last_meds?: string | null;
 };
 
 function local(tz: string, at = new Date()) {
@@ -79,6 +81,7 @@ async function runUser(s: Settings) {
     { key: "morning", on: s.morning_on, at: s.morning_time, last: s.last_morning, make: morningMessage },
     { key: "pivot", on: s.pivot_on, at: s.pivot_time, last: s.last_pivot, make: pivotMessage },
     { key: "checkin", on: s.checkin_on, at: s.checkin_time, last: s.last_checkin, make: checkinMessage },
+    { key: "meds", on: !!s.meds_on && !!s.meds_time, at: s.meds_time ?? "", last: s.last_meds ?? null, make: medsMessage },
   ] as const;
   let doc: ReturnType<typeof Y.normalize> | null = null;
   for (const k of kinds) {

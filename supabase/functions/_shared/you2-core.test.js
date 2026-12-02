@@ -1,7 +1,7 @@
 // Run with: deno test supabase/functions/_shared
 import assert from 'node:assert/strict';
 import {
-  normalize, weekDays, weekStart, weekStats, pivotPick, offTrack, status, merge3, mergeDocs,
+  medsStatus, normalize, weekDays, weekStart, weekStats, pivotPick, offTrack, status, merge3, mergeDocs,
   hardStretch, morningSteps, coachLine, addDays,
 } from './you2-core.js';
 
@@ -86,4 +86,13 @@ Deno.test('merge honours a deletion on one side', () => {
   const local = { days: { [WED]: { done: {} } } };
   const remote = structuredClone(base);
   assert.deepEqual(mergeDocs(base, local, remote).days[WED].done, {});
+});
+
+Deno.test('meds are a checklist of their own, outside the weekly targets', () => {
+  const doc = normalize({ settings: { meds: ['A', 'B', 'C'] }, days: { [WED]: { meds: { A: true, C: true } } } });
+  assert.deepEqual(medsStatus(doc, WED), { taken: 2, total: 3, all: false });
+  doc.days[WED].meds.B = true;
+  assert.equal(medsStatus(doc, WED).all, true);
+  assert.ok(!weekStats(doc, WED).some((x) => x.p.id === 'meds'));
+  assert.deepEqual(medsStatus(normalize({}), WED), { taken: 0, total: 0, all: false });
 });

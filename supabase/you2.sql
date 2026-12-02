@@ -95,6 +95,11 @@ create policy "Remove own devices" on public.you2_push_subscriptions for delete 
 grant select, insert, delete on public.you2_push_subscriptions to authenticated;
 revoke all on public.you2_push_subscriptions from anon;
 
+-- Meds reminder (also in meds.sql, for a database set up before it existed).
+alter table public.you2_settings add column if not exists meds_time text not null default '09:00';
+alter table public.you2_settings add column if not exists meds_on boolean not null default false;
+alter table public.you2_settings add column if not exists last_meds date;
+
 -- Every 5 minutes, run the you2-notify function. It uses the same CRON_SECRET as
 -- Circle's schedule. Replace <CRON_SECRET> with that value (it isn't in this repository),
 -- then run these lines on their own:
