@@ -90,6 +90,13 @@ h1.big { font-size: 30px; font-weight: 600; letter-spacing: -0.02em; line-height
 .row .meta { font-family: 'IBM Plex Mono', monospace; font-size: 11.5px; font-weight: 400; color: var(--pencil); }
 .row .desc { font-size: 14px; color: var(--pencil); margin-top: 2px; }
 .row.is-done .desc { text-decoration: none; }
+.row .note { font-size: 14px; margin-top: 6px; padding-left: 10px; border-left: 2px solid var(--rule); white-space: pre-wrap; }
+.row .notebox { margin-top: 8px; min-height: 0; font-size: 14px; }
+.did { margin: 0 0 16px; }
+.did-name { margin: 0 0 4px; font-weight: 500; display: flex; align-items: center; gap: 8px; }
+.did ul { list-style: none; margin: 0; padding: 0 0 0 16px; }
+.did li { display: flex; gap: 10px; padding: 3px 0; font-size: 15px; line-height: 1.4; }
+.did li a { flex: 0 0 34px; color: var(--pencil); }
 .row .why { font-size: 14px; line-height: 1.5; margin-top: 8px; padding: 10px 12px; border-left: 0; background: var(--faint); border-radius: 4px; }
 .row .why .minline { display: block; margin-top: 6px; color: var(--pencil); }
 .tick { flex: none; width: 44px; height: 44px; border-radius: 6px; border: 1.5px solid var(--ink); background: transparent; display: grid; place-items: center; padding: 0; }
@@ -254,7 +261,7 @@ const LS_KEY = 'you2-data';
 const TICK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.6 12.9c1.9 1.6 3.4 3.3 5 5.3 2.9-4.6 6.2-8.7 9.9-12.5"></path></svg>';
 
 let data = Y.normalize({});
-const ui = { tab: 'today', open: new Set(), weekOffset: 0, showAll: false, day: null };
+const ui = { tab: 'today', open: new Set(), weekOffset: 0, showAll: false, day: null, editNote: null };
 
 // ---------- Time ----------
 // ?now=2026-12-02T17:45 pretends it is that moment (for trying things out).
@@ -296,6 +303,7 @@ function practiceRow(p, k, st, opts = {}) {
       <div class="name"><span class="dot" aria-hidden="true"></span>${esc(p.name)}${opts.mins && p.mins ? ` <span class="meta">${p.mins} min</span>` : ''}
         ${st ? `<span class="meta">${boxes(st.done, st.target)}</span>` : ''}</div>
       <div class="desc">${esc(s === 'min' ? `Minimum: ${p.min}` : p.full)}</div>
+      ${noteBox(p, k, s)}
       ${open ? `<div class="why">${esc(p.why || '')}${p.min ? `<span class="minline">Minimum version: ${esc(p.min)}. It counts.</span>` : ''}</div>` : ''}
     </div>
     <div class="side">
@@ -303,6 +311,18 @@ function practiceRow(p, k, st, opts = {}) {
       <button class="iconbtn" data-act="why" aria-expanded="${open}" aria-label="Why ${esc(p.name)} works">?</button>
     </div>
   </div>`;
+}
+
+// What you did: a line of your own for the practices that are easy to forget by Sunday.
+function noteBox(p, k, s) {
+  if (!Y.NOTE_PRACTICES.includes(p.id)) return '';
+  const note = Y.noteFor(data, k, p.id);
+  if (note && ui.editNote !== p.id) {
+    return `<div class="note">${esc(note)} <button class="linkbtn" data-act="editnote">edit</button></div>`;
+  }
+  if (!s && !note) return '';
+  return `<textarea class="notebox" data-note="${p.id}" rows="2" aria-label="What you did: ${esc(p.name)}"
+    placeholder="What did you do? A few words, for Sunday's you.">${esc(note)}</textarea>`;
 }
 
 function renderToday() {
@@ -525,6 +545,22 @@ function renderCheckin(today, hm) {
   </section>`;
 }
 
+// The week's inventory, in your own words: what you actually did for others, for the house,
+// for your mind. Easy to forget by Sunday; this is the record.
+function renderDid(asOf) {
+  const w = Y.weekNotes(data, asOf);
+  const day = (k) => fmtDay(k, { weekday: 'short' });
+  return `<section class="block" aria-labelledby="didh" style="margin-top: 28px">
+    <h2 class="rule" id="didh">What you did <span class="aside">this week, in your words</span></h2>
+    ${w.length ? w.map((x) => `<div class="did d-${x.p.domain}">
+      <p class="did-name"><span class="dot" aria-hidden="true"></span>${esc(x.p.name)} <span class="mono small muted">${x.entries.filter((e) => e.status).length}×</span></p>
+      <ul>${x.entries.map((e) => `<li><a class="mono small" href="${e.k === clock().today ? '#today' : `#day-${e.k}`}">${day(e.k)}</a>
+        ${e.note ? esc(e.note) : `<span class="muted">${e.status === 'min' ? 'Minimum version' : 'Done'}, no note</span>`}</li>`).join('')}</ul>
+    </div>`).join('')
+    : '<p class="sub">When you tick reset the house, journal, learn, hobby, connect, nature or service, add a few words about what you did. They collect here.</p>'}
+  </section>`;
+}
+
 // ---------- Week ----------
 function renderWeek() {
   const { today } = clock();
@@ -572,6 +608,7 @@ function renderWeek() {
   html += `</tbody></table>
   <p class="small muted" style="margin-top: 12px"><span class="cell full"></span> done &nbsp; <span class="cell min"></span> minimum version (counts) &nbsp; <span class="lost">2/5</span> target out of reach this week</p>
   <p class="small muted">Tap a day's letter to change what you logged that day.</p>`;
+  html += renderDid(asOf);
   return html;
 }
 
@@ -677,6 +714,7 @@ $('#view').addEventListener('click', (e) => {
   switch (b.dataset.act) {
     case 'full': setDone(today, id, Y.status(data, today, Y.practiceById(data, id)) === 'full' ? null : 'full'); break;
     case 'min': setDone(today, id, 'min'); break;
+    case 'editnote': ui.editNote = id; render(); document.querySelector(`[data-note="${id}"]`)?.focus(); break;
     case 'why': ui.open.has(id) ? ui.open.delete(id) : ui.open.add(id); render(); break;
     case 'showall': ui.showAll = !ui.showAll; render(); break;
     case 'pick-min': case 'pick-full': {
@@ -716,6 +754,11 @@ $('#view').addEventListener('change', (e) => {
   if (t.dataset.med) { const d = dayRec(today); d.meds ||= {}; if (t.checked) d.meds[t.dataset.med] = true; else delete d.meds[t.dataset.med]; save(); render(); }
   else if (t.dataset.supp) { const d = dayRec(today); d.supps ||= {}; if (t.checked) d.supps[t.dataset.supp] = true; else delete d.supps[t.dataset.supp]; save(); render(); }
   else if (t.dataset.ci) { const d = dayRec(today); d.checkin ||= {}; const v = t.value.trim(); if (v) d.checkin[t.dataset.ci] = v; else delete d.checkin[t.dataset.ci]; save(); }
+  else if (t.dataset.note) {
+    const d = dayRec(today); d.notes ||= {}; const v = t.value.trim();
+    if (v) d.notes[t.dataset.note] = v; else delete d.notes[t.dataset.note];
+    ui.editNote = null; save(); render();
+  }
   else if (t.dataset.vision) { data.vision[t.dataset.vision] = t.value.trim(); save(); }
   else if (t.dataset.set) {
     const k = t.dataset.set;

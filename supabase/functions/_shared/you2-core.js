@@ -223,6 +223,20 @@ export function morningSteps(doc, k) {
   return MORNING_STEPS.map((s) => (s === '@workout' ? workoutFor(doc, k) : practiceById(doc, s))).filter((p) => p && p.active && !p.removed);
 }
 
+// Practices where it helps to write down what you did, so the week is easy to remember.
+export const NOTE_PRACTICES = ['house', 'journal', 'learn', 'hobby', 'connect', 'nature', 'service'];
+export const noteFor = (doc, k, id) => day(doc, k).notes?.[id] || '';
+// The week's inventory: for each of those practices, every day it was done (with what you
+// wrote, if anything) and any note on a day it wasn't ticked.
+export function weekNotes(doc, today) {
+  const { counted } = weekFrame(doc, today);
+  return activePractices(doc).filter((p) => NOTE_PRACTICES.includes(p.id)).map((p) => ({
+    p,
+    entries: counted.filter((k) => k <= today && (status(doc, k, p) || noteFor(doc, k, p.id)))
+      .map((k) => ({ k, status: status(doc, k, p), note: noteFor(doc, k, p.id) })),
+  })).filter((x) => x.entries.length);
+}
+
 // ---------- The week ----------
 // For each active practice: done this week, target, days left (today included, if
 // not yet done today), whether the target is still reachable, and how urgent it is.

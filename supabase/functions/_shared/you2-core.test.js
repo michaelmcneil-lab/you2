@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict';
 import {
   medsStatus, normalize, weekDays, weekStart, weekStats, pivotPick, offTrack, status, merge3, mergeDocs,
-  hardStretch, morningSteps, coachLine, addDays,
+  hardStretch, morningSteps, coachLine, addDays, weekNotes,
 } from './you2-core.js';
 
 const WED = '2026-12-02'; // a Wednesday
@@ -109,4 +109,17 @@ Deno.test('meds are a checklist of their own, outside the weekly targets', () =>
   assert.equal(medsStatus(doc, WED).all, true);
   assert.ok(!weekStats(doc, WED).some((x) => x.p.id === 'meds'));
   assert.deepEqual(medsStatus(normalize({}), WED), { taken: 0, total: 0, all: false });
+});
+
+Deno.test('the week lists what you did, with your notes', () => {
+  const doc = normalize({ startDate: '2026-11-01', days: {
+    [MON]: { done: { service: 'full' }, notes: { service: "Paperwork for Mom's insurance" } },
+    '2026-12-01': { done: { connect: 'min', strength: 'full' } },
+    [WED]: { notes: { nature: 'Walked the dog by the creek' } }, // a note without the tick still shows
+  } });
+  const w = weekNotes(doc, WED);
+  assert.deepEqual(w.map((x) => x.p.id), ['connect', 'nature', 'service']);
+  assert.equal(w.find((x) => x.p.id === 'service').entries[0].note, "Paperwork for Mom's insurance");
+  assert.equal(w.find((x) => x.p.id === 'connect').entries[0].status, 'min');
+  assert.equal(weekNotes(doc, '2026-11-29').length, 0); // last week had nothing
 });
