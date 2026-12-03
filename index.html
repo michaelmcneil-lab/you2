@@ -168,6 +168,7 @@ textarea { min-height: 64px; resize: vertical; line-height: 1.45; }
 .grid { width: 100%; border-collapse: collapse; font-size: 14px; }
 .grid th, .grid td { padding: 7px 0; border-bottom: 1px solid var(--rule); text-align: center; }
 .grid th { font-family: 'IBM Plex Mono', monospace; font-size: 11px; font-weight: 400; color: var(--pencil); }
+.grid th a.daylink { color: inherit; display: inline-block; min-width: 24px; padding: 4px 0; text-decoration: underline dotted; text-underline-offset: 3px; }
 .grid th.today { color: var(--ink); font-weight: 500; text-decoration: underline; text-underline-offset: 3px; }
 .grid td.pname, .grid th.pname { text-align: left; padding-right: 8px; }
 .grid td.pname { font-weight: 500; }
@@ -253,7 +254,7 @@ const LS_KEY = 'you2-data';
 const TICK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.6 12.9c1.9 1.6 3.4 3.3 5 5.3 2.9-4.6 6.2-8.7 9.9-12.5"></path></svg>';
 
 let data = Y.normalize({});
-const ui = { tab: 'today', open: new Set(), weekOffset: 0, showAll: false };
+const ui = { tab: 'today', open: new Set(), weekOffset: 0, showAll: false, day: null };
 
 // ---------- Time ----------
 // ?now=2026-12-02T17:45 pretends it is that moment (for trying things out).
@@ -265,6 +266,9 @@ function clock() {
 }
 const fmtDay = (k, opts = { weekday: 'long', month: 'short', day: 'numeric' }) => Y.parseKey(k).toLocaleDateString(undefined, opts);
 const fmtTime = (hm) => { const [h, m] = hm.split(':').map(Number); return new Date(2000, 0, 1, h, m).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }); };
+
+// The day being logged: today, or an earlier day opened from the Week view (#day-YYYY-MM-DD).
+function logDay() { const { today } = clock(); return ui.day && ui.day < today ? ui.day : today; }
 
 // ---------- Changing the data ----------
 function dayRec(k) { return (data.days[k] ||= {}); }
@@ -303,6 +307,7 @@ function practiceRow(p, k, st, opts = {}) {
 
 function renderToday() {
   const { today, hm } = clock();
+  if (ui.day && ui.day < today) return renderPastDay(ui.day);
   const stats = Y.weekStats(data, today);
   const byId = Object.fromEntries(stats.map((x) => [x.p.id, x]));
   const s = data.settings;
@@ -320,7 +325,7 @@ function renderToday() {
   // The coach
   html += `<section class="block" aria-label="Coach">
     <p class="coach"><span class="marker">${esc(Y.coachLine(data, today, hm))}</span></p>
-    <div class="coach-by">${weekLine(stats)}</div>
+    <div class="coach-by">${weekLine(stats)} · <a href="#day-${Y.addDays(today, -1)}">Log yesterday</a></div>
   </section>`;
 
   if (hard) {
@@ -359,6 +364,39 @@ function renderToday() {
   html += renderFuel(today, byId);
   html += renderCheckin(today, hm);
   return html;
+}
+
+// An earlier day: everything you can log, nothing that coaches. Week boxes count that day's week.
+function renderPastDay(k) {
+  const { today } = clock();
+  const end = Y.weekDays(k)[6];
+  const byId = Object.fromEntries(Y.weekStats(data, end < today ? end : today).map((x) => [x.p.id, x]));
+  const prev = Y.addDays(k, -1), next = Y.addDays(k, 1);
+  const morning = Y.morningSteps(data, k);
+  const house = Y.practiceById(data, 'house');
+  const morningAll = [...morning, ...(house && house.active ? [house] : [])];
+  const ids = new Set(morningAll.map((p) => p.id));
+  const rest = Y.activePractices(data).filter((p) => !ids.has(p.id) && !p.auto);
+  return `<section class="block" aria-label="Day being logged">
+    <div class="weeknav">
+      <a class="btn small quiet" href="#day-${prev}" aria-label="Previous day">← ${fmtDay(prev, { weekday: 'short' })}</a>
+      <b>${fmtDay(k)}</b>
+      <a class="btn small quiet" href="${next >= today ? '#today' : `#day-${next}`}" aria-label="Next day">${next >= today ? 'Today' : fmtDay(next, { weekday: 'short' })} →</a>
+    </div>
+    <p class="coach"><span class="marker">Logging an earlier day. It counts toward that day's week.</span></p>
+    <div class="coach-by"><a href="#today">Back to today</a></div>
+  </section>
+  <section class="block" aria-labelledby="mh">
+    <h2 class="rule" id="mh">Morning Hour <span class="aside">${esc(Y.lc(Y.workoutFor(data, k).name))} day</span></h2>
+    <div class="rows">${morningAll.map((p) => practiceRow(p, k, byId[p.id], { mins: true })).join('')}</div>
+  </section>
+  ${renderMeds(k, '00:00', Y.medsStatus(data, k))}
+  <section class="block" aria-labelledby="evh">
+    <h2 class="rule" id="evh">Evening &amp; anytime <span class="aside">${rest.filter((p) => Y.status(data, k, p)).length} that day</span></h2>
+    <div class="rows">${rest.map((p) => practiceRow(p, k, byId[p.id])).join('')}</div>
+  </section>
+  ${renderFuel(k, byId)}
+  ${renderCheckin(k, '23:59')}`;
 }
 
 // Meds: a plain daily checklist. Not a practice, not in the targets or the coach's numbers.
@@ -504,7 +542,8 @@ function renderWeek() {
   </div>
   <div class="domains">${sum.map((x) => `<div class="dsum d-${x.domain}"><b>${Y.DOMAINS[x.domain].label}</b><span class="n">${x.done}</span><span class="mono small muted">/${x.target}</span></div>`).join('')}</div>
   <table class="grid"><thead><tr><th class="pname" scope="col">Practice</th>
-    ${days.map((k) => `<th scope="col" class="${k === today ? 'today' : ''}">${Y.parseKey(k).toLocaleDateString(undefined, { weekday: 'narrow' })}</th>`).join('')}
+    ${days.map((k) => { const n = Y.parseKey(k).toLocaleDateString(undefined, { weekday: 'narrow' });
+      return `<th scope="col" class="${k === today ? 'today' : ''}">${k > today ? n : `<a class="daylink" href="${k === today ? '#today' : `#day-${k}`}" aria-label="Log ${fmtDay(k)}">${n}</a>`}</th>`; }).join('')}
     <th scope="col" style="text-align: right">Week</th></tr></thead><tbody>`;
   for (const dom of Y.DOMAIN_ORDER) {
     const rows = stats.filter((x) => x.p.domain === dom);
@@ -531,7 +570,8 @@ function renderWeek() {
     html += `<tr><td class="pname">${label}</td>${days.map((k) => `<td class="mono small">${Y.day(data, k).checkin?.[key] ?? '<span class="muted">·</span>'}</td>`).join('')}<td></td></tr>`;
   }
   html += `</tbody></table>
-  <p class="small muted" style="margin-top: 12px"><span class="cell full"></span> done &nbsp; <span class="cell min"></span> minimum version (counts) &nbsp; <span class="lost">2/5</span> target out of reach this week</p>`;
+  <p class="small muted" style="margin-top: 12px"><span class="cell full"></span> done &nbsp; <span class="cell min"></span> minimum version (counts) &nbsp; <span class="lost">2/5</span> target out of reach this week</p>
+  <p class="small muted">Tap a day's letter to change what you logged that day.</p>`;
   return html;
 }
 
@@ -626,7 +666,7 @@ function render() {
 $('#view').addEventListener('click', (e) => {
   const b = e.target.closest('[data-act], [data-scale]');
   if (!b) return;
-  const { today } = clock();
+  const today = logDay();
   if (b.dataset.scale) {
     const d = dayRec(today); d.checkin ||= {};
     const v = Number(b.dataset.v);
@@ -668,11 +708,11 @@ $('#view').addEventListener('submit', (e) => {
   e.preventDefault();
   const g = Math.round(Number(f.g.value));
   if (!(g > 0)) return f.g.focus();
-  (dayRec(clock().today).protein ||= []).push({ name: f.name.value.trim() || 'Other', g });
+  (dayRec(logDay()).protein ||= []).push({ name: f.name.value.trim() || 'Other', g });
   save(); render();
 });
 $('#view').addEventListener('change', (e) => {
-  const t = e.target, { today } = clock();
+  const t = e.target, today = logDay();
   if (t.dataset.med) { const d = dayRec(today); d.meds ||= {}; if (t.checked) d.meds[t.dataset.med] = true; else delete d.meds[t.dataset.med]; save(); render(); }
   else if (t.dataset.supp) { const d = dayRec(today); d.supps ||= {}; if (t.checked) d.supps[t.dataset.supp] = true; else delete d.supps[t.dataset.supp]; save(); render(); }
   else if (t.dataset.ci) { const d = dayRec(today); d.checkin ||= {}; const v = t.value.trim(); if (v) d.checkin[t.dataset.ci] = v; else delete d.checkin[t.dataset.ci]; save(); }
@@ -692,6 +732,8 @@ $('#view').addEventListener('change', (e) => {
 function route() {
   const h = location.hash.replace('#', '') || 'today';
   ui.tab = ['week', 'me'].includes(h) ? h : 'today';
+  const m = /^day-(\d{4}-\d{2}-\d{2})$/.exec(h);
+  ui.day = m && m[1] < clock().today ? m[1] : null;
   render();
   // A notification opens a section: jump there once the fonts have settled the layout.
   if (['pivot', 'checkin', 'morning', 'meds'].includes(h)) document.fonts.ready.then(() => document.getElementById(h)?.scrollIntoView({ block: 'start' }));
