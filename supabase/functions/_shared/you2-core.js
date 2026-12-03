@@ -236,10 +236,20 @@ export function weekFrame(doc, today) {
   const counted = days.filter((k) => k >= first);
   return { days, counted, avail: counted.length, idx: counted.indexOf(today) };
 }
+// Workouts in the Morning Hour rotation get their target from it: one per rotation day,
+// so the targets can never ask for more sessions than the rotation schedules.
+export function rotationDays(doc, id) {
+  return Object.values(doc.settings.rotation).filter((x) => x === id).length;
+}
+export function weekTarget(doc, p, counted) {
+  if (rotationDays(doc, p.id) > 0) return counted.filter((k) => doc.settings.rotation[weekday(k)] === p.id).length;
+  // A short first week scales the target to the days you had, to the nearest whole day.
+  return counted.length < 7 ? Math.max(1, Math.round((p.target * counted.length) / 7)) : p.target;
+}
 export function weekStats(doc, today) {
   const { counted, avail, idx } = weekFrame(doc, today);
   return activePractices(doc).map((p) => {
-    const target = avail < 7 ? Math.max(1, Math.ceil((p.target * avail) / 7)) : p.target;
+    const target = weekTarget(doc, p, counted);
     const done = counted.filter((k) => k <= today && status(doc, k, p)).length;
     const doneToday = !!status(doc, today, p);
     const left = avail - idx - (doneToday ? 1 : 0); // days still available, today included if open

@@ -31,6 +31,20 @@ Deno.test('the first week only counts the days since you started', () => {
   assert.equal(weekStats(doc, WED).find((x) => x.p.id === 'service').target, 1);
 });
 
+Deno.test('workout targets come from the rotation, and short weeks round to the nearest day', () => {
+  const t = (doc, id) => weekStats(doc, WED).find((x) => x.p.id === id).target;
+  // A full week: 3 strength, 2 cardio, 2 mobility, as the rotation schedules them.
+  const full = normalize({ startDate: '2026-11-01' });
+  assert.deepEqual(['strength', 'cardio', 'mobility'].map((id) => t(full, id)), [3, 2, 2]);
+  // Starting Wednesday: mobility Wed, strength Thu, cardio Fri, strength Sat, mobility Sun.
+  const short = normalize({});
+  assert.deepEqual(['strength', 'cardio', 'mobility'].map((id) => t(short, id)), [2, 1, 2]);
+  assert.equal(t(short, 'move'), 4); // walks: 5 a week x 5/7, rounded
+  // Change the rotation and the targets follow.
+  const mine = normalize({ startDate: '2026-11-01', settings: { rotation: { 0: 'cardio' } } });
+  assert.deepEqual(['cardio', 'mobility'].map((id) => t(mine, id)), [3, 1]);
+});
+
 Deno.test('a target that can no longer be reached is flagged, and the week is off track', () => {
   const doc = normalize({ startDate: '2026-11-01' });
   const sat = '2026-12-05';
@@ -42,7 +56,7 @@ Deno.test('a target that can no longer be reached is flagged, and the week is of
 
 Deno.test('the Pivot picks the most urgent open evening practice, never one done today', () => {
   const doc = normalize({ startDate: '2026-11-01', days: { [WED]: { done: { strength: 'full' } } } });
-  // Saturday: strength 1/3 with 2 days left is still reachable; cardio 0/3 is not.
+  // Saturday: strength 1/3 with 2 days left is still reachable; cardio 0/2 is not.
   assert.equal(pivotPick(doc, '2026-12-05').p.id, 'strength');
   const doc2 = normalize({ startDate: '2026-11-01', days: { '2026-12-05': { done: { strength: 'full' } } } });
   assert.notEqual(pivotPick(doc2, '2026-12-05').p.id, 'strength');

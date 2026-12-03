@@ -571,11 +571,12 @@ function renderMe() {
 
   <section class="block" aria-labelledby="ph">
     <h2 class="rule" id="ph">Practices &amp; weekly targets</h2>
-    <p class="sub">Days per week. Lower a target rather than miss it every week; pause what isn't for this season.</p>
+    <p class="sub">Days per week. Lower a target rather than miss it every week; pause what isn't for this season. Workouts in the rotation count one per rotation day; change the rotation to change them.</p>
     ${Y.DOMAIN_ORDER.map((dom) => `<p class="kicker d-${dom}" style="margin-top: 14px"><span class="domain-label">${Y.DOMAINS[dom].label}</span></p>
       ${all.filter((p) => p.domain === dom).map((p) => `<div class="setting-row d-${dom}">
         <label class="toggle grow"><input type="checkbox" data-active="${p.id}" ${p.active ? 'checked' : ''}> <span>${esc(p.name)}${p.active ? '' : ' <span class="muted small">(paused)</span>'}</span></label>
-        <input type="number" min="1" max="7" data-target="${p.id}" value="${p.target}" aria-label="${esc(p.name)} days per week" ${p.active ? '' : 'disabled'}>
+        ${Y.rotationDays(data, p.id) ? `<span class="mono small muted" title="Set by the Morning Hour rotation">${Y.rotationDays(data, p.id)} · rotation</span>`
+          : `<input type="number" min="1" max="7" data-target="${p.id}" value="${p.target}" aria-label="${esc(p.name)} days per week" ${p.active ? '' : 'disabled'}>`}
       </div>`).join('')}`).join('')}
   </section>
 
