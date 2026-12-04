@@ -568,7 +568,8 @@ function logForm() {
   return `<form class="card" data-form="log" style="margin-top: 12px" autocomplete="off">
     <label class="field" for="logName">What did you do?</label>
     <input type="text" id="logName" name="name" list="libList" value="${esc(pre.name)}" placeholder="Oud, run outside, call my sister…" required>
-    <datalist id="libList">${lib.map((a) => `<option value="${esc(a.name)}">`).join('')}${projs.map((p) => `<option value="${esc('Project: ' + p.name)}">`).join('')}</datalist>
+    <datalist id="libList">${[...lib.map((a) => a.name), ...projs.map((p) => 'Project: ' + p.name)]
+      .sort((a, b) => a.localeCompare(b, undefined, { sensitivity: 'base' })).map((n) => `<option value="${esc(n)}">`).join('')}</datalist>
     <p class="field" style="margin: 12px 0 4px">What it fed</p>
     ${tagToggles(pre.tags, (t) => `data-logtag="${t}"`)}
     <label class="field" for="logNote" style="margin-top: 12px">Note</label>
