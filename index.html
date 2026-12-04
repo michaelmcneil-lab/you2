@@ -605,8 +605,11 @@ function renderWeek() {
   for (const [key, label] of [['mood', 'Mood'], ['energy', 'Energy'], ['back', 'Back pain']]) {
     html += `<tr><td class="pname">${label}</td>${days.map((k) => `<td class="mono small">${Y.day(data, k).checkin?.[key] ?? '<span class="muted">·</span>'}</td>`).join('')}<td></td></tr>`;
   }
+  // Name the targets that can't be reached any more, instead of leaving you to find the red scores.
+  const lost = stats.filter((x) => !x.winnable);
   html += `</tbody></table>
-  <p class="small muted" style="margin-top: 12px"><span class="cell full"></span> done &nbsp; <span class="cell min"></span> minimum version (counts) &nbsp; <span class="lost">2/5</span> target out of reach this week</p>
+  <p class="small muted" style="margin-top: 12px"><span class="cell full"></span> done &nbsp; <span class="cell min"></span> minimum version (counts) &nbsp; <span class="lost">score in red</span>: target out of reach</p>
+  ${lost.length ? `<p class="small"><b>${isThis ? 'Out of reach this week' : 'Not reached that week'}:</b> ${lost.map((x) => `${esc(x.p.name)} <span class="mono lost">${x.done}/${x.target}</span>`).join(', ')}.${isThis ? ' Not enough days left to hit these. Minimum versions still count as practice; next week starts fresh.' : ''}</p>` : ''}
   <p class="small muted">Tap a day's letter to change what you logged that day.</p>`;
   html += renderDid(asOf);
   return html;
