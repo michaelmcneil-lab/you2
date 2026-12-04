@@ -21,19 +21,22 @@
 /* Paper: ink does the work; color is rare and always means "look here". */
 :root {
   --paper: #F3F2EE; --sheet: #FAFAF7; --ink: #171717; --pencil: #55554F; --rule: #CFCDC5; --faint: #E4E2DB;
-  --rust: #A8431F; --blue: #2E4A8C; --plum: #76406A; --moss: #4A6638; --ochre: #86621A; --marker: #EAD9A8;
+  --rust: #A8431F; --blue: #2E4A8C; --plum: #76406A; --moss: #4A6638; --marker: #EAD9A8; --attn-bg: #F6EFD8;
+  --teal: #2C6466; --saffron: #A8741A; --slate: #4F5B66;
   color-scheme: light;
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
     --paper: #1B1B19; --sheet: #232321; --ink: #E9E7E0; --pencil: #A9A69C; --rule: #3F3E3A; --faint: #2C2B28;
-    --rust: #E0906F; --blue: #9DB4EA; --plum: #D6A2C9; --moss: #A9C793; --ochre: #DDB866; --marker: #4D4124;
+    --rust: #E0906F; --blue: #9DB4EA; --plum: #D6A2C9; --moss: #A9C793; --marker: #4D4124; --attn-bg: #2E2819;
+    --teal: #8CC5C4; --saffron: #E2B45E; --slate: #AEB8C2;
     color-scheme: dark;
   }
 }
 :root[data-theme="dark"] {
   --paper: #1B1B19; --sheet: #232321; --ink: #E9E7E0; --pencil: #A9A69C; --rule: #3F3E3A; --faint: #2C2B28;
-  --rust: #E0906F; --blue: #9DB4EA; --plum: #D6A2C9; --moss: #A9C793; --ochre: #DDB866; --marker: #4D4124;
+  --rust: #E0906F; --blue: #9DB4EA; --plum: #D6A2C9; --moss: #A9C793; --marker: #4D4124; --attn-bg: #2E2819;
+    --teal: #8CC5C4; --saffron: #E2B45E; --slate: #AEB8C2;
   color-scheme: dark;
 }
 * { box-sizing: border-box; }
@@ -56,7 +59,7 @@ header.top .wrap { display: flex; justify-content: space-between; align-items: f
 .brand { font-size: 26px; font-weight: 600; letter-spacing: -0.02em; line-height: 1; }
 .brand sup { font-size: 13px; font-weight: 500; color: var(--pencil); margin-left: 1px; }
 .dateline { font-family: 'IBM Plex Mono', monospace; font-size: 12px; color: var(--pencil); text-align: right; line-height: 1.35; }
-#status.warn { color: var(--ochre); }
+#status.warn { color: var(--rust); }
 
 /* Sections: ruled headings, like a notebook */
 section.block { margin: 0 0 30px; animation: settle .18s ease-out; }
@@ -76,10 +79,11 @@ h1.big { font-size: 30px; font-weight: 600; letter-spacing: -0.02em; line-height
 /* Cards */
 .card { background: var(--sheet); border: 1px solid var(--rule); border-radius: 6px; padding: 16px; }
 .card.ink { border: 1.5px solid var(--ink); }
-.card.attn { border: 1.5px solid var(--ochre); }
+.card.attn { border: 1.5px solid var(--ink); background: var(--attn-bg); }
 .card + .card { margin-top: 10px; }
 .kicker { font-family: 'IBM Plex Mono', monospace; font-size: 11.5px; letter-spacing: .04em; text-transform: uppercase; color: var(--pencil); margin: 0 0 6px; }
-.kicker.attn { color: var(--ochre); font-weight: 500; }
+.kicker.attn { color: var(--ink); font-weight: 600; }
+.attn-text { background: var(--marker); color: var(--ink); padding: 0 3px; border-radius: 2px; }
 .quote { font-size: 16px; line-height: 1.5; margin: 0 0 10px; font-style: italic; }
 
 /* Practice rows */
@@ -97,6 +101,7 @@ h1.big { font-size: 30px; font-weight: 600; letter-spacing: -0.02em; line-height
 .did ul { list-style: none; margin: 0; padding: 0 0 0 16px; }
 .did li { display: flex; gap: 10px; padding: 3px 0; font-size: 15px; line-height: 1.4; }
 .did li a { flex: 0 0 34px; color: var(--pencil); }
+.did li { border-left: 2px solid var(--tc); padding-left: 10px; margin-left: 4px; }
 .row .why { font-size: 14px; line-height: 1.5; margin-top: 8px; padding: 10px 12px; border-left: 0; background: var(--faint); border-radius: 4px; }
 .row .why .minline { display: block; margin-top: 6px; color: var(--pencil); }
 .tick { flex: none; width: 44px; height: 44px; border-radius: 6px; border: 1.5px solid var(--ink); background: transparent; display: grid; place-items: center; padding: 0; }
@@ -112,9 +117,28 @@ h1.big { font-size: 30px; font-weight: 600; letter-spacing: -0.02em; line-height
 .iconbtn { width: 36px; height: 36px; border-radius: 50%; border: 1px solid var(--rule); background: transparent; color: var(--pencil); font-size: 14px; font-weight: 600; padding: 0; }
 .iconbtn[aria-expanded="true"] { border-color: var(--ink); color: var(--ink); }
 .dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; flex: none; transform: translateY(-1px); }
-.d-physical { --dc: var(--rust); } .d-mental { --dc: var(--blue); } .d-emotional { --dc: var(--plum); } .d-spiritual { --dc: var(--moss); }
-.dot { background: var(--dc, var(--ink)); }
-.domain-label { color: var(--dc); font-weight: 600; }
+/* Seven tags, seven muted colors */
+.t-physical { --tc: var(--rust); } .t-mental { --tc: var(--blue); } .t-emotional { --tc: var(--plum); } .t-spiritual { --tc: var(--teal); }
+.t-joy { --tc: var(--saffron); } .t-nature { --tc: var(--moss); } .t-capability { --tc: var(--slate); }
+.dot { background: var(--tc, var(--ink)); }
+.tc { color: var(--tc); font-weight: 600; }
+.tag { display: inline-block; font-size: 12px; line-height: 1.5; padding: 0 8px; border: 1px solid var(--tc); color: var(--tc); border-radius: 999px; margin: 2px 4px 2px 0; font-weight: 500; white-space: nowrap; }
+.tags { margin-top: 4px; }
+.tagset { display: flex; flex-wrap: wrap; gap: 6px; margin: 6px 0; }
+.tagtog { border: 1px solid var(--tc); color: var(--tc); background: transparent; border-radius: 999px; padding: 4px 11px; min-height: 34px; font-size: 13px; font-weight: 500; }
+.tagtog[aria-pressed="true"] { background: var(--tc); color: var(--sheet); }
+.name-line { font-weight: 600; margin-right: 6px; }
+.row.entry .name { font-weight: 500; }
+.row.entry.editing { background: var(--sheet); padding: 12px 10px; }
+.tagbars { display: grid; gap: 8px; margin-top: 10px; }
+.tagbar { display: grid; grid-template-columns: 96px 1fr 44px; align-items: center; gap: 10px; }
+.tagbar .track { height: 8px; border: 1px solid var(--rule); border-radius: 2px; overflow: hidden; }
+.tagbar .track > span { display: block; height: 100%; background: var(--tc); }
+.tagbar .mono { text-align: right; }
+.grid tr.tagrow .cell.full { background: var(--tc); }
+.libitem { padding: 10px 0; border-bottom: 1px solid var(--rule); }
+.proj .inline { flex-wrap: nowrap; }
+.toggle.small { font-size: 14px; min-height: 36px; }
 
 /* Little boxes: weekly target as checkboxes on paper */
 .boxes { display: inline-flex; gap: 3px; vertical-align: middle; }
@@ -125,7 +149,7 @@ h1.big { font-size: 30px; font-weight: 600; letter-spacing: -0.02em; line-height
 /* Buttons */
 .btn { border: 1.5px solid var(--ink); background: transparent; border-radius: 6px; padding: 10px 16px; min-height: 44px; font-weight: 500; text-align: left; }
 .btn.primary { background: var(--ink); color: var(--sheet); }
-.btn.attn { border-color: var(--ochre); background: var(--ochre); color: var(--sheet); }
+
 .btn.quiet { border-color: var(--rule); color: var(--pencil); font-weight: 400; }
 .btn.small { padding: 6px 12px; min-height: 36px; font-size: 14px; }
 .btn .btn-sub { display: block; font-size: 13px; font-weight: 400; opacity: .8; }
@@ -133,7 +157,7 @@ h1.big { font-size: 30px; font-weight: 600; letter-spacing: -0.02em; line-height
 .inline { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
 
 /* Pivot */
-.pivot-time { font-family: 'IBM Plex Mono', monospace; font-size: 13px; color: var(--ochre); font-weight: 500; }
+.pivot-time { font-family: 'IBM Plex Mono', monospace; font-size: 13px; color: var(--ink); font-weight: 500; }
 .pivot-pick { font-size: 22px; font-weight: 600; letter-spacing: -0.01em; margin: 2px 0 2px; }
 
 /* Morning Hour progress */
@@ -168,10 +192,6 @@ textarea { min-height: 64px; resize: vertical; line-height: 1.45; }
 .gap { height: 12px; }
 
 /* Week grid */
-.domains { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; margin-bottom: 18px; }
-.domains .dsum { border-top: 3px solid var(--dc); padding-top: 6px; }
-.domains .dsum b { display: block; font-size: 13px; color: var(--dc); }
-.domains .dsum .n { font-family: 'IBM Plex Mono', monospace; font-size: 18px; }
 .grid { width: 100%; border-collapse: collapse; font-size: 14px; }
 .grid th, .grid td { padding: 7px 0; border-bottom: 1px solid var(--rule); text-align: center; }
 .grid th { font-family: 'IBM Plex Mono', monospace; font-size: 11px; font-weight: 400; color: var(--pencil); }
@@ -180,7 +200,7 @@ textarea { min-height: 64px; resize: vertical; line-height: 1.45; }
 .grid td.pname, .grid th.pname { text-align: left; padding-right: 8px; }
 .grid td.pname { font-weight: 500; }
 .grid td.score { font-family: 'IBM Plex Mono', monospace; font-size: 12px; text-align: right; white-space: nowrap; padding-left: 6px; }
-.grid tr.dom td { padding-top: 16px; border-bottom: 1.5px solid var(--dc); font-size: 12px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--dc); text-align: left; }
+.grid tr.dom td { padding-top: 16px; border-bottom: 1.5px solid var(--ink); font-size: 12px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--ink); text-align: left; }
 .cell { display: inline-block; width: 14px; height: 14px; border-radius: 2px; vertical-align: middle; }
 .cell.full { background: var(--ink); }
 .cell.min { border: 1.5px dashed var(--ink); }
@@ -261,7 +281,7 @@ const LS_KEY = 'you2-data';
 const TICK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.6 12.9c1.9 1.6 3.4 3.3 5 5.3 2.9-4.6 6.2-8.7 9.9-12.5"></path></svg>';
 
 let data = Y.normalize({});
-const ui = { tab: 'today', open: new Set(), weekOffset: 0, showAll: false, day: null, editNote: null };
+const ui = { tab: 'today', open: new Set(), weekOffset: 0, day: null, editNote: null, editEntry: null, logOpen: false, logPrefill: null, essentialsOpen: false };
 
 // ---------- Time ----------
 // ?now=2026-12-02T17:45 pretends it is that moment (for trying things out).
@@ -279,124 +299,102 @@ function logDay() { const { today } = clock(); return ui.day && ui.day < today ?
 
 // ---------- Changing the data ----------
 function dayRec(k) { return (data.days[k] ||= {}); }
-function setDone(k, id, val) {
+function setAnchor(k, id, val) {
   const d = dayRec(k); d.done ||= {};
   if (!val || d.done[id] === val) delete d.done[id]; else d.done[id] = val;
   save(); render();
 }
+// Log an activity (or a project session) on a day; on today it gets the time.
+function logEntry(k, e) {
+  const { today, hm } = clock();
+  const id = Y.addEntry(data, k, { ...e, at: k === today ? hm : '' });
+  ui.editEntry = id; // open it, so a note is one tap away
+  save();
+  return id;
+}
 
 // ---------- Rendering ----------
+const tagPill = (t) => `<span class="tag t-${t}">${Y.TAGS[t].label}</span>`;
+const tagPills = (tags) => (tags || []).map(tagPill).join('');
+const tagToggles = (tags, attrs) => `<div class="tagset" role="group" aria-label="Tags">${Y.TAG_ORDER.map((t) =>
+  `<button type="button" class="tagtog t-${t}" ${attrs(t)} aria-pressed="${tags.includes(t)}">${Y.TAGS[t].label}</button>`).join('')}</div>`;
+
 function boxes(done, target) {
   let s = '';
   for (let i = 0; i < Math.max(target, done); i++) s += `<i class="${i < Math.min(done, target) ? 'on' : i >= target ? 'extra' : ''}"></i>`;
   return `<span class="boxes" aria-label="${done} of ${target} this week">${s}</span>`;
 }
 
-function practiceRow(p, k, st, opts = {}) {
-  const s = Y.status(data, k, p);
-  const open = ui.open.has(p.id);
-  const auto = !!p.auto;
-  return `<div class="row d-${p.domain} ${s ? 'is-done' : ''}" data-id="${p.id}">
-    <button class="tick ${s === 'min' ? 'min' : ''}" data-act="full" aria-pressed="${s === 'full'}" ${auto ? 'disabled' : ''}
-      aria-label="${esc(p.name)}: ${s === 'full' ? 'done, tap to undo' : s === 'min' ? 'minimum done, tap for full' : 'mark done'}">${TICK}</button>
+// An anchor: tick for the full version, Min for the small one, ? for why it works.
+function anchorRow(a, k, extra = '') {
+  const s = Y.anchorStatus(data, k, a.id);
+  const open = ui.open.has(a.id);
+  const note = a.id === 'house' ? noteBox(a, k, s) : '';
+  return `<div class="row ${s ? 'is-done' : ''}" data-id="${a.id}">
+    <button class="tick ${s === 'min' ? 'min' : ''}" data-act="full" aria-pressed="${s === 'full'}"
+      aria-label="${esc(a.name)}: ${s === 'full' ? 'done, tap to undo' : s === 'min' ? 'small version done, tap for full' : 'mark done'}">${TICK}</button>
     <div class="grow">
-      <div class="name"><span class="dot" aria-hidden="true"></span>${esc(p.name)}${opts.mins && p.mins ? ` <span class="meta">${p.mins} min</span>` : ''}
-        ${st ? `<span class="meta">${boxes(st.done, st.target)}</span>` : ''}</div>
-      <div class="desc">${esc(s === 'min' ? `Minimum: ${p.min}` : p.full)}</div>
-      ${noteBox(p, k, s)}
-      ${open ? `<div class="why">${esc(p.why || '')}${p.min ? `<span class="minline">Minimum version: ${esc(p.min)}. It counts.</span>` : ''}</div>` : ''}
+      <div class="name">${esc(a.name)}${a.mins ? ` <span class="meta">${a.mins} min</span>` : ''}${extra}</div>
+      <div class="desc">${esc(s === 'min' ? `Small version: ${a.min}` : a.full)}</div>
+      ${note}
+      ${open ? `<div class="why">${esc(a.why || '')}${a.min ? `<span class="minline">Small version: ${esc(a.min)}. It counts.</span>` : ''}</div>` : ''}
     </div>
     <div class="side">
-      ${auto ? '' : `<button class="chip ${s === 'min' ? '' : 'ghost'}" data-act="min" aria-pressed="${s === 'min'}">Min</button>`}
-      <button class="iconbtn" data-act="why" aria-expanded="${open}" aria-label="Why ${esc(p.name)} works">?</button>
+      <button class="chip ${s === 'min' ? '' : 'ghost'}" data-act="min" aria-pressed="${s === 'min'}">Min</button>
+      <button class="iconbtn" data-act="why" aria-expanded="${open}" aria-label="Why ${esc(a.name)} works">?</button>
     </div>
   </div>`;
 }
-
-// What you did: a line of your own for the practices that are easy to forget by Sunday.
-function noteBox(p, k, s) {
-  if (!Y.NOTE_PRACTICES.includes(p.id)) return '';
-  const note = Y.noteFor(data, k, p.id);
-  if (note && ui.editNote !== p.id) {
-    return `<div class="note">${esc(note)} <button class="linkbtn" data-act="editnote">edit</button></div>`;
-  }
+function noteBox(a, k, s) {
+  const note = Y.day(data, k).notes?.[a.id] || '';
+  if (note && ui.editNote !== a.id) return `<div class="note">${esc(note)} <button class="linkbtn" data-act="editnote">edit</button></div>`;
   if (!s && !note) return '';
-  return `<textarea class="notebox" data-note="${p.id}" rows="2" aria-label="What you did: ${esc(p.name)}"
-    placeholder="What did you do? A few words, for Sunday's you.">${esc(note)}</textarea>`;
+  return `<textarea class="notebox" data-note="${a.id}" rows="2" aria-label="What you did: ${esc(a.name)}" placeholder="What did you do? A few words, for Sunday's you.">${esc(note)}</textarea>`;
+}
+
+function weekLine(today) {
+  const tags = Y.weekTags(data, today);
+  const met = tags.filter((x) => x.met).length;
+  const { counted } = Y.weekFrame(data, today);
+  const n = counted.filter((k) => k <= today).reduce((a, k) => a + Y.entries(data, k).length, 0);
+  return `This week: ${met} of ${tags.length} fed to target · ${n} thing${n === 1 ? '' : 's'} logged · <a href="#day-${Y.addDays(today, -1)}">Log yesterday</a>`;
 }
 
 function renderToday() {
   const { today, hm } = clock();
   if (ui.day && ui.day < today) return renderPastDay(ui.day);
-  const stats = Y.weekStats(data, today);
-  const byId = Object.fromEntries(stats.map((x) => [x.p.id, x]));
   const s = data.settings;
   const hard = Y.hardStretch(data, today);
   const off = Y.offTrack(data, today);
-  const morning = Y.morningSteps(data, today);
-  const mDone = morning.filter((p) => Y.status(data, today, p)).length;
-  const workout = Y.workoutFor(data, today);
   const pick = Y.pivotPick(data, today);
   const d = Y.day(data, today);
-  const pivotOn = hm >= minus(s.pivotTime, 30);
-  const morningFirst = hm < '12:00';
-  let html = '';
-
-  // The coach
-  html += `<section class="block" aria-label="Coach">
+  let html = `<section class="block" aria-label="Coach">
     <p class="coach"><span class="marker">${esc(Y.coachLine(data, today, hm))}</span></p>
-    <div class="coach-by">${weekLine(stats)} · <a href="#day-${Y.addDays(today, -1)}">Log yesterday</a></div>
+    <div class="coach-by">${weekLine(today)}</div>
   </section>`;
-
   if (hard) {
     html += `<section class="block"><div class="card ink">
       <p class="kicker">A hard stretch</p>
-      <p style="margin: 0 0 8px">Your mood has been 2 or lower on most of the last seven days. That's information, not failure. Minimum versions only this week, and it's worth talking to someone you trust (a friend, your doctor or a therapist) about how it has been.</p>
+      <p style="margin: 0 0 8px">Your mood has been 2 or lower on most of the last seven days. That's information, not failure. Small versions only this week, and it's worth talking to someone you trust (a friend, your doctor or a therapist) about how it has been.</p>
     </div></section>`;
   } else if (off.off) {
     html += futureSelf(off, pick);
   }
-
-  const morningHtml = `<section class="block" id="morning" aria-labelledby="mh">
-    <h2 class="rule" id="mh">Morning Hour <span class="aside">${fmtTime(s.morningTime)} · ${esc(Y.lc(workout.name))} day</span></h2>
-    <div class="progressline" aria-label="${mDone} of ${morning.length} steps done">${morning.map((p) => `<span class="${Y.status(data, today, p) ? 'on' : ''}"></span>`).join('')}</div>
-    <div class="rows">${morning.map((p) => practiceRow(p, today, byId[p.id], { mins: true })).join('')}</div>
-    ${resetRow(today, byId)}
-  </section>`;
-
-  const pivotHtml = renderPivot(today, hm, pick, d, pivotOn);
-  const meds = Y.medsStatus(data, today);
-  const medsHtml = renderMeds(today, hm, meds);
-  if (meds.total && !meds.all && hm >= s.medsTime) html += medsHtml; // overdue: right under the coach
-  html += morningFirst ? morningHtml + pivotHtml : pivotHtml + morningHtml;
-  if (!(meds.total && !meds.all && hm >= s.medsTime)) html += medsHtml;
-
-  // Everything else for today
-  const morningIds = new Set([...morning.map((p) => p.id), 'house']);
-  const rest = Y.activePractices(data).filter((p) => !morningIds.has(p.id) && !p.auto);
-  const shown = ui.showAll ? rest : rest.filter((p) => !byId[p.id]?.met || Y.status(data, today, p));
-  html += `<section class="block" aria-labelledby="evh">
-    <h2 class="rule" id="evh">Evening &amp; anytime <span class="aside">${rest.filter((p) => Y.status(data, today, p)).length} today</span></h2>
-    <div class="rows">${shown.map((p) => practiceRow(p, today, byId[p.id])).join('')}</div>
-    ${rest.length > shown.length || ui.showAll ? `<button class="linkbtn" data-act="showall">${ui.showAll ? 'Hide targets already met' : `Show ${rest.length - shown.length} with this week's target met`}</button>` : ''}
-  </section>`;
-
-  html += renderFuel(today, byId);
+  html += renderEssentials(today, hm);
+  const morning = renderMorning(today);
+  const pivot = renderPivot(today, hm, pick, d, hm >= minus(s.pivotTime, 30));
+  html += hm < '12:00' ? morning + pivot : pivot + morning;
+  html += renderLog(today);
+  html += renderProjects(today);
+  html += renderEvening(today);
   html += renderCheckin(today, hm);
   return html;
 }
 
-// An earlier day: everything you can log, nothing that coaches. Week boxes count that day's week.
+// An earlier day: everything you can log, nothing that coaches.
 function renderPastDay(k) {
   const { today } = clock();
-  const end = Y.weekDays(k)[6];
-  const byId = Object.fromEntries(Y.weekStats(data, end < today ? end : today).map((x) => [x.p.id, x]));
   const prev = Y.addDays(k, -1), next = Y.addDays(k, 1);
-  const morning = Y.morningSteps(data, k);
-  const house = Y.practiceById(data, 'house');
-  const morningAll = [...morning, ...(house && house.active ? [house] : [])];
-  const ids = new Set(morningAll.map((p) => p.id));
-  const rest = Y.activePractices(data).filter((p) => !ids.has(p.id) && !p.auto);
   return `<section class="block" aria-label="Day being logged">
     <div class="weeknav">
       <a class="btn small quiet" href="#day-${prev}" aria-label="Previous day">← ${fmtDay(prev, { weekday: 'short' })}</a>
@@ -406,41 +404,70 @@ function renderPastDay(k) {
     <p class="coach"><span class="marker">Logging an earlier day. It counts toward that day's week.</span></p>
     <div class="coach-by"><a href="#today">Back to today</a></div>
   </section>
-  <section class="block" aria-labelledby="mh">
-    <h2 class="rule" id="mh">Morning Hour <span class="aside">${esc(Y.lc(Y.workoutFor(data, k).name))} day</span></h2>
-    <div class="rows">${morningAll.map((p) => practiceRow(p, k, byId[p.id], { mins: true })).join('')}</div>
-  </section>
-  ${renderMeds(k, '00:00', Y.medsStatus(data, k))}
-  <section class="block" aria-labelledby="evh">
-    <h2 class="rule" id="evh">Evening &amp; anytime <span class="aside">${rest.filter((p) => Y.status(data, k, p)).length} that day</span></h2>
-    <div class="rows">${rest.map((p) => practiceRow(p, k, byId[p.id])).join('')}</div>
-  </section>
-  ${renderFuel(k, byId)}
+  ${renderEssentials(k, '23:59', true)}
+  ${renderMorning(k, true)}
+  ${renderLog(k)}
+  ${renderEvening(k)}
   ${renderCheckin(k, '23:59')}`;
 }
 
-// Meds: a plain daily checklist. Not a practice, not in the targets or the coach's numbers.
-function renderMeds(today, hm, m) {
-  const list = data.settings.meds || [];
-  const d = Y.day(data, today);
-  const late = m.total && !m.all && hm >= data.settings.medsTime;
-  return `<section class="block" id="meds" aria-labelledby="mdh">
-    <h2 class="rule" id="mdh">Meds <span class="aside ${late ? 'pivot-time' : ''}">${m.total ? `${m.taken} / ${m.total}` : ''}${late ? ' · not logged yet' : ''}</span></h2>
-    ${list.length ? `<div class="checks">${list.map((x) => `<label class="check"><input type="checkbox" data-med="${esc(x)}" ${d.meds?.[x] ? 'checked' : ''}> ${esc(x)}</label>`).join('')}</div>`
-      : '<p class="sub">Add your daily meds under Future self → Meds. They stay separate from supplements and never count toward a target.</p>'}
+// 1. Daily essentials: upkeep, kept apart from the scoring. Folds away once all covered.
+function renderEssentials(k, hm, past = false) {
+  const s = data.settings, d = Y.day(data, k);
+  const m = Y.medsStatus(data, k);
+  const total = Y.proteinTotal(data, k), target = Number(s.proteinTarget) || 110;
+  const supps = s.supplements || [];
+  const pStat = Y.proteinStatus(data, k), sStat = Y.suppsStatus(data, k), sleep = Y.anchorStatus(data, k, 'sleep');
+  const parts = [m.total ? m.all : null, sStat === 'full', !!pStat, !!sleep].filter((x) => x !== null);
+  const covered = parts.filter(Boolean).length;
+  const allDone = covered === parts.length;
+  const late = !past && m.total && !m.all && hm >= s.medsTime;
+  const open = ui.essentialsOpen || !allDone;
+  const sleepA = Y.anchorById('sleep');
+  const pct = Math.min(100, Math.round((total / target) * 100));
+  return `<section class="block" id="essentials" aria-labelledby="esh">
+    <h2 class="rule" id="esh">Daily essentials <span class="aside">${covered} of ${parts.length}${late ? ' · <span class="attn-text">meds not logged yet</span>' : ''}</span></h2>
+    ${!open ? `<p class="sub" style="margin-top: 8px">All covered today. <button class="linkbtn" data-act="essentials">Show</button></p>` : `
+    <div id="meds">
+      ${m.total ? `<p class="kicker" style="margin-top: 10px">Meds · ${m.taken} / ${m.total}</p>
+        <div class="checks">${s.meds.map((x) => `<label class="check"><input type="checkbox" data-med="${esc(x)}" ${d.meds?.[x] ? 'checked' : ''}> ${esc(x)}</label>`).join('')}</div>`
+        : '<p class="sub" style="margin-top: 8px">Add your daily meds under Future self → Meds.</p>'}
+    </div>
+    <p class="kicker" style="margin-top: 14px">Supplements · ${supps.filter((x) => d.supps?.[x]).length} / ${supps.length}</p>
+    <div class="checks">${supps.map((x) => `<label class="check"><input type="checkbox" data-supp="${esc(x)}" ${d.supps?.[x] ? 'checked' : ''}> ${esc(x)}</label>`).join('')}</div>
+    <div class="inline" style="justify-content: space-between; margin-top: 14px"><span class="kicker" style="margin: 0">Protein · vegan</span><span class="mono small">${total} / ${target} g</span></div>
+    <div class="bar" role="progressbar" aria-label="Protein" aria-valuemin="0" aria-valuemax="${target}" aria-valuenow="${total}"><span style="width: ${pct}%"></span></div>
+    <div class="foods">${Y.PROTEIN_FOODS.map((f, i) => `<button class="chip" data-act="food" data-i="${i}">${esc(f.name)} <span class="mono muted">+${f.g}</span></button>`).join('')}</div>
+    <form class="inline" data-form="protein" style="flex-wrap: nowrap">
+      <input type="text" name="name" placeholder="Something else" aria-label="Food" style="flex: 2">
+      <input type="number" name="g" placeholder="g" aria-label="Grams of protein" min="1" max="150" style="flex: 1; min-width: 70px">
+      <button class="btn small" type="submit">Add</button>
+    </form>
+    ${(d.protein || []).length ? `<ul class="entries">${d.protein.map((e, i) => `<li><span>${esc(e.name)}</span><span class="mono">${e.g} g <button class="linkbtn" data-act="unfood" data-i="${i}" aria-label="Remove ${esc(e.name)}">remove</button></span></li>`).join('')}</ul>` : ''}
+    <div class="rows" style="margin-top: 14px">${anchorRow(sleepA, k)}</div>
+    ${allDone ? '<button class="linkbtn" data-act="essentials">Fold away</button>' : ''}`}
   </section>`;
 }
 
-function resetRow(today, byId) {
-  const p = Y.practiceById(data, 'house');
-  if (!p || !p.active) return '';
-  return `<p class="kicker" style="margin-top: 16px">Then, 6:00–6:30</p><div class="rows">${practiceRow(p, today, byId.house, { mins: true })}</div>`;
-}
-
-function weekLine(stats) {
-  const done = stats.reduce((a, x) => a + x.done, 0);
-  const met = stats.filter((x) => x.met).length;
-  return `This week: ${met} of ${stats.length} targets met · ${done} practice${done === 1 ? '' : 's'} logged`;
+// 2. Anchors in the morning, plus today's suggestions to log in one tap.
+function renderMorning(k, past = false) {
+  const s = data.settings;
+  const w = Y.workoutFor(data, k);
+  const back = Y.treatment(data, k).find((x) => x.id === 'back');
+  const str = Y.treatment(data, k).find((x) => x.id === 'strength');
+  const ideas = [w.id, 'meditate', 'journal'].map((id) => Y.activityById(data, id)).filter((a) => a && !a.removed);
+  return `<section class="block" id="morning" aria-labelledby="mh">
+    <h2 class="rule" id="mh">Morning anchors <span class="aside">${past ? '' : `${fmtTime(s.morningTime)} · `}${esc(Y.lc(w.name))} day</span></h2>
+    <div class="rows">
+      ${anchorRow(Y.anchorById('light'), k)}
+      ${anchorRow(Y.anchorById('back'), k, ` <span class="meta">${boxes(back.done, back.target)}</span>`)}
+    </div>
+    <p class="kicker" style="margin-top: 14px">Then, if you choose · strength ${str.done} of ${str.target} this week</p>
+    <div class="foods">${ideas.map((a) => {
+      const done = Y.didActivity(data, k, a.id);
+      return `<button class="chip ${done ? '' : 'ghost'}" data-act="quick" data-a="${a.id}" aria-pressed="${done}">${done ? '✓ ' : '+ '}${esc(a.name)}</button>`;
+    }).join('')}</div>
+  </section>`;
 }
 
 function futureSelf(off, pick) {
@@ -449,73 +476,140 @@ function futureSelf(off, pick) {
     <p class="kicker attn">The week is slipping · ${off.done} of ~${off.expected} by now</p>
     ${v.why ? `<p class="small muted" style="margin: 0 0 6px">You wrote what you're building toward:</p>
     <p class="quote">“${esc(v.why)}”</p>` : `<p style="margin: 0 0 10px">This is where your own words go: why you're doing this. <a href="#me">Write them under Future self</a>, and the coach will show them to you here.</p>`}
-    ${pick ? `<p style="margin: 0 0 10px"><b>One move gets the week back in reach:</b> ${esc(Y.lc(pick.p.name))}, ${pick.done} of ${pick.target}. Even the minimum: ${esc(Y.lc(pick.p.min))}.</p>
-      <div class="inline"><button class="btn attn small" data-act="pick-min" data-id="${pick.p.id}">Do the minimum now</button>
+    ${pick ? `<p style="margin: 0 0 10px"><b>One move gets the week back in reach:</b> ${esc(Y.lc(pick.first.name))}. Even the small version: ${esc(Y.lc(pick.first.min))}.</p>
+      <div class="inline"><button class="btn primary small" data-act="pv-min" data-opt="first">Do the small version now</button>
       <a class="linkbtn" href="#me">Read your whole vision</a></div>` : ''}
   </div></section>`;
 }
 
-function renderPivot(today, hm, pick, d, active) {
+const optLine = (o) => `<span class="name-line">${esc(o.name)}</span> ${tagPills(o.tags)}`;
+function renderPivot(k, hm, pick, d, active) {
   const s = data.settings;
-  const nsdr = Y.practiceById(data, 'nsdr');
+  const nsdr = Y.activityById(data, 'nsdr');
   const couch = d.pivot === 'couch';
-  const pickDone = pick ? false : true;
+  const done = d.pivotDone && (Y.entries(data, k).find((e) => e.id === d.pivotDone) || (Y.didActivity(data, k, d.pivotDone) && Y.activityById(data, d.pivotDone)));
+  const hungry = pick?.hungry?.length ? `Hungriest this week: ${pick.hungry.map((x) => `<b class="tc t-${x.tag}">${Y.TAGS[x.tag].label}</b> ${x.done}/${x.target}`).join(', ')}` : '';
   let inner;
-  const doneId = d.pivotDone && Y.status(data, today, Y.practiceById(data, d.pivotDone) || {}) ? d.pivotDone : null;
-  if (doneId) {
-    const dp = Y.practiceById(data, doneId);
+  if (done) {
     inner = `<p class="kicker">Tonight's one thing</p>
-      <p class="pivot-pick d-${dp.domain}"><span class="dot" aria-hidden="true"></span> ${esc(dp.name)}: done.</p>
+      <p class="pivot-pick">${esc(done.name)}: done.</p>
       <p class="sub">That's the evening won. Everything else tonight is a bonus, not a debt.</p>
-      ${pick ? `<p class="small" style="margin: 0">If you have energy left: <b>${esc(Y.lc(pick.p.name))}</b>, even just ${esc(Y.lc(pick.p.min))}. <button class="linkbtn" data-act="pick-min" data-id="${pick.p.id}" data-bonus="1">Log it</button></p>` : ''}`;
+      ${pick ? `<p class="small" style="margin: 0">If you have energy left: <b>${esc(Y.lc(pick.first.name))}</b>, even just ${esc(Y.lc(pick.first.min))}. <button class="linkbtn" data-act="pv-min" data-opt="first" data-bonus="1">Log it</button></p>` : ''}`;
   } else if (couch) {
     inner = `<p class="pivot-pick">Couch night, logged.</p>
-      <p class="sub">Honest data beats a perfect streak. The weekly review will look at the pattern, not tonight.</p>
+      <p class="sub">Honest data beats a perfect record. The week looks at the pattern, not tonight.</p>
       <button class="btn quiet small" data-act="uncouch">Actually, I got up after all</button>`;
   } else if (!pick) {
-    inner = `<p class="pivot-pick">Every evening target is met or done today.</p>
+    inner = `<p class="pivot-pick">Every part of you is fed for the week, or fed today.</p>
       <p class="sub">Rest is the right call. Do something you enjoy and go to bed on time.</p>`;
   } else {
-    const p = pick.p;
-    inner = `<p class="kicker">Tonight's one thing</p>
-      <p class="pivot-pick d-${p.domain}"><span class="dot" aria-hidden="true"></span> ${esc(p.name)}</p>
-      <p class="sub">${pick.done} of ${pick.target} this week, ${pick.left} day${pick.left === 1 ? '' : 's'} left${pick.winnable ? '' : ' (target out of reach, so this is about the habit, not the number)'}.</p>
+    const f = pick.first;
+    inner = `<p class="kicker">${pick.first.why === 'strength' ? `Strength day · ${pick.strength.done} of ${pick.strength.target} this week` : 'Tonight\'s one thing'}</p>
+      <p class="pivot-pick">${optLine(f)}</p>
+      ${hungry ? `<p class="sub">${hungry}</p>` : ''}
       <div class="stack">
-        ${nsdr && nsdr.active && !Y.status(data, today, nsdr) && p.id !== 'nsdr'
+        ${nsdr && !Y.didActivity(data, k, 'nsdr') && f.a !== 'nsdr'
           ? `<button class="btn" data-act="pivot-nsdr">First, change gear: 10-min NSDR<span class="btn-sub">Recovery from work, not another task. Lie down, eyes closed.</span></button>` : ''}
-        <button class="btn primary" data-act="pick-min" data-id="${p.id}">Start small: ${esc(p.min)}<span class="btn-sub">The minimum counts. Keep going only if you want to.</span></button>
-        <button class="btn" data-act="pick-full" data-id="${p.id}">Full version: ${esc(p.full)}</button>
-        <button class="btn quiet small" data-act="couch">Couch night. Log it honestly.</button>
+        <button class="btn primary" data-act="pv-min" data-opt="first">Start small: ${esc(f.min)}<span class="btn-sub">The small version counts. Keep going only if you want to.</span></button>
+        <button class="btn" data-act="pv-full" data-opt="first">Full version: ${esc(f.full)}</button>
+        ${pick.second ? `<button class="btn" data-act="pv-min" data-opt="second">Or: ${optLine(pick.second)}</button>` : ''}
+        <div class="inline">
+          <button class="btn quiet small" data-act="logopen">Something else</button>
+          <button class="btn quiet small" data-act="couch">Couch night. Log it honestly.</button>
+        </div>
       </div>`;
   }
   return `<section class="block" id="pivot" aria-labelledby="pvh">
     <h2 class="rule" id="pvh">The Pivot <span class="aside pivot-time">${fmtTime(s.pivotTime)}</span></h2>
-    ${active ? `<div class="card ${couch || pickDone || doneId ? 'ink' : 'attn'}">${inner}</div>`
-      : `<p class="sub">After work, when the couch pulls hardest. Tonight's one thing will be ${pick ? `<b>${esc(Y.lc(pick.p.name))}</b> (${pick.done} of ${pick.target} this week)` : 'rest'}, unless something else gets done first.</p>`}
+    ${active ? `<div class="card ${couch || !pick || done ? 'ink' : 'attn'}">${inner}</div>`
+      : `<p class="sub">After work, when the couch pulls hardest. Tonight's one thing will be ${pick ? `<b>${esc(Y.lc(pick.first.name))}</b>` : 'rest'}, unless you log something first.</p>`}
   </section>`;
 }
 function minus(hm, mins) { const [h, m] = hm.split(':').map(Number); const t = h * 60 + m - mins; return `${String(Math.floor(t / 60)).padStart(2, '0')}:${String(t % 60).padStart(2, '0')}`; }
 
-function renderFuel(today, byId) {
-  const s = data.settings, d = Y.day(data, today);
-  const total = Y.proteinTotal(data, today), target = Number(s.proteinTarget) || 110;
-  const pct = Math.min(100, Math.round((total / target) * 100));
-  const supps = s.supplements || [];
-  const sp = byId.protein, ss = byId.supps;
-  return `<section class="block d-physical" aria-labelledby="fh">
-    <h2 class="rule" id="fh">Fuel <span class="aside">vegan</span></h2>
-    <div class="inline" style="justify-content: space-between"><b>Protein</b><span class="mono small">${total} / ${target} g ${sp ? boxes(sp.done, sp.target) : ''}</span></div>
-    <div class="bar" role="progressbar" aria-label="Protein today" aria-valuemin="0" aria-valuemax="${target}" aria-valuenow="${total}"><span style="width: ${pct}%"></span></div>
-    <div class="foods">${Y.PROTEIN_FOODS.map((f, i) => `<button class="chip" data-act="food" data-i="${i}">${esc(f.name)} <span class="mono muted">+${f.g}</span></button>`).join('')}</div>
-    <form class="inline" data-form="protein" style="flex-wrap: nowrap">
-      <input type="text" name="name" placeholder="Something else" aria-label="Food" style="flex: 2">
-      <input type="number" name="g" placeholder="g" aria-label="Grams of protein" min="1" max="150" style="flex: 1; min-width: 70px">
-      <button class="btn small" type="submit">Add</button>
-    </form>
-    ${(d.protein || []).length ? `<ul class="entries">${d.protein.map((e, i) => `<li><span>${esc(e.name)}</span><span class="mono">${e.g} g <button class="linkbtn" data-act="unfood" data-i="${i}" aria-label="Remove ${esc(e.name)}">remove</button></span></li>`).join('')}</ul>` : ''}
-    <div class="inline" style="justify-content: space-between; margin-top: 18px"><b>Supplements</b><span class="mono small">${supps.filter((x) => d.supps?.[x]).length} / ${supps.length} ${ss ? boxes(ss.done, ss.target) : ''}</span></div>
-    <div class="checks">${supps.map((x) => `<label class="check"><input type="checkbox" data-supp="${esc(x)}" ${d.supps?.[x] ? 'checked' : ''}> ${esc(x)}</label>`).join('')}</div>
-    <p class="field-help" style="margin-top: 8px">Review the list with your doctor. Edit it under Future self → Settings.</p>
+// 3. The life: what you did, each with its tags and a note, and the form to log more.
+function renderLog(k) {
+  const { today } = clock();
+  const list = Y.entries(data, k);
+  const rows = list.map((e) => {
+    if (ui.editEntry === e.id) {
+      return `<div class="row entry editing" data-entry="${e.id}">
+        <div class="grow">
+          <div class="name">${esc(e.name)}${e.min ? ' <span class="meta">small version</span>' : ''}</div>
+          ${tagToggles(e.tags, (t) => `data-act="etag" data-tag="${t}"`)}
+          <textarea class="notebox" data-enote="${e.id}" rows="2" aria-label="What you did" placeholder="What did you do? A few words, for Sunday's you.">${esc(e.note || '')}</textarea>
+          <div class="inline" style="margin-top: 8px">
+            <button class="btn small" data-act="edone">Done</button>
+            <label class="toggle small"><input type="checkbox" data-emin ${e.min ? 'checked' : ''}> Small version</label>
+            <button class="linkbtn" data-act="eremove">Remove</button>
+          </div>
+        </div>
+      </div>`;
+    }
+    return `<div class="row entry" data-entry="${e.id}">
+      <div class="grow">
+        <div class="name">${esc(e.name)}${e.min ? ' <span class="meta">small version</span>' : ''}</div>
+        <div class="tags">${tagPills(e.tags)}</div>
+        ${e.note ? `<div class="note">${esc(e.note)}</div>` : ''}
+      </div>
+      <div class="side"><span class="meta">${e.at ? fmtTime(e.at) : ''}</span><button class="linkbtn" data-act="eedit">${e.note ? 'edit' : 'add note'}</button></div>
+    </div>`;
+  }).join('');
+  return `<section class="block" id="did" aria-labelledby="dh">
+    <h2 class="rule" id="dh">${k === today ? 'Today you did' : 'That day you did'} <span class="aside">${list.length || ''}</span></h2>
+    ${list.length ? `<div class="rows">${rows}</div>` : `<p class="sub" style="margin-top: 8px">Nothing logged yet. A run, the oud, a call, a project session: log it and tag what it fed.</p>`}
+    ${ui.logOpen ? logForm() : `<button class="btn" data-act="logopen" style="margin-top: 12px">+ Log something</button>`}
+  </section>`;
+}
+function logForm() {
+  const lib = Y.activities(data);
+  const projs = Y.projects(data).filter((p) => p.status !== 'done');
+  const pre = ui.logPrefill || { name: '', tags: [] };
+  return `<form class="card" data-form="log" style="margin-top: 12px" autocomplete="off">
+    <label class="field" for="logName">What did you do?</label>
+    <input type="text" id="logName" name="name" list="libList" value="${esc(pre.name)}" placeholder="Oud, run outside, call my sister…" required>
+    <datalist id="libList">${lib.map((a) => `<option value="${esc(a.name)}">`).join('')}${projs.map((p) => `<option value="${esc('Project: ' + p.name)}">`).join('')}</datalist>
+    <p class="field" style="margin: 12px 0 4px">What it fed</p>
+    ${tagToggles(pre.tags, (t) => `data-logtag="${t}"`)}
+    <label class="field" for="logNote" style="margin-top: 12px">Note</label>
+    <textarea id="logNote" name="note" rows="2" placeholder="A few words, for Sunday's you."></textarea>
+    <div class="inline" style="margin-top: 8px">
+      <label class="toggle small"><input type="checkbox" name="min"> Small version</label>
+      <label class="toggle small" id="saveLibWrap"><input type="checkbox" name="savelib" checked> Add to my library</label>
+    </div>
+    <p class="err" id="logErr" role="alert"></p>
+    <div class="inline"><button class="btn primary small" type="submit">Log it</button><button class="btn quiet small" type="button" data-act="logclose">Cancel</button></div>
+  </form>`;
+}
+// What a typed name matches: an activity in your library, or one of your projects.
+function matchLog(name) {
+  const n = name.trim().toLowerCase();
+  const a = Y.activities(data).find((x) => x.name.toLowerCase() === n);
+  if (a) return { a: a.id, name: a.name, tags: a.tags };
+  const p = Y.projects(data).find((x) => `project: ${x.name}`.toLowerCase() === n || x.name.toLowerCase() === n);
+  if (p) return { project: p.id, name: p.name, tags: ['capability'] };
+  return null;
+}
+
+function renderProjects(k) {
+  const act = Y.activeProjects(data);
+  const waiting = Y.projects(data).filter((p) => p.status === 'waiting');
+  const sessions = (pid) => Object.keys(data.days).reduce((a, d) => a + Y.entries(data, d).filter((e) => e.project === pid).length, 0);
+  return `<section class="block" aria-labelledby="prh">
+    <h2 class="rule" id="prh">Active projects <span class="aside">${act.length} of 2</span></h2>
+    ${act.length ? `<div class="rows">${act.map((p) => `<div class="row">
+      <div class="grow"><div class="name">${esc(p.name)} <span class="meta">${Y.PROJECT_KINDS[p.kind] || ''} · ${sessions(p.id)} session${sessions(p.id) === 1 ? '' : 's'}</span></div></div>
+      <div class="side"><button class="chip" data-act="psession" data-p="${p.id}">+ Session</button></div>
+    </div>`).join('')}</div>` : '<p class="sub" style="margin-top: 8px">No active project. Pick one home project and one thing to learn under Future self → Projects.</p>'}
+    ${waiting.length ? `<p class="small muted" style="margin-top: 6px">Waiting: ${waiting.map((p) => esc(p.name)).join(', ')}</p>` : ''}
+  </section>`;
+}
+
+function renderEvening(k) {
+  const house = Y.anchorById('house');
+  return `<section class="block" aria-labelledby="evh">
+    <h2 class="rule" id="evh">Evening anchor</h2>
+    <div class="rows">${anchorRow(house, k)}</div>
   </section>`;
 }
 
@@ -525,16 +619,16 @@ function scale(name, val, from, to, lo, hi, label) {
   return `<div class="scale-label"><b>${label}</b><span class="ends">${lo} → ${hi}</span></div>
     <div class="scale" role="group" aria-label="${label}">${b}</div>`;
 }
-function renderCheckin(today, hm) {
-  const c = Y.day(data, today).checkin || {};
+function renderCheckin(k, hm) {
+  const c = Y.day(data, k).checkin || {};
   const s = data.settings;
-  return `<section class="block d-emotional" id="checkin" aria-labelledby="ch">
+  return `<section class="block" id="checkin" aria-labelledby="ch">
     <h2 class="rule" id="ch">Check-in <span class="aside">${fmtTime(s.checkinTime)} · 60 seconds</span></h2>
     ${hm < '15:00' && !c.mood ? '<p class="sub">Tonight: mood, energy, back, one win.</p>' : ''}
     ${scale('mood', c.mood, 1, 5, 'low', 'great', 'Mood')}
     ${scale('energy', c.energy, 1, 5, 'empty', 'full', 'Energy')}
     ${scale('back', c.back, 0, 5, 'no pain', 'bad', 'Lower back')}
-    <label class="field" for="ciWin">One win today</label>
+    <label class="field" for="ciWin">One win</label>
     <textarea id="ciWin" data-ci="win" placeholder="Even a small one counts.">${esc(c.win || '')}</textarea>
     <div class="gap"></div>
     <label class="field" for="ciKind">What would you say to a friend who had your day?</label>
@@ -545,22 +639,6 @@ function renderCheckin(today, hm) {
   </section>`;
 }
 
-// The week's inventory, in your own words: what you actually did for others, for the house,
-// for your mind. Easy to forget by Sunday; this is the record.
-function renderDid(asOf) {
-  const w = Y.weekNotes(data, asOf);
-  const day = (k) => fmtDay(k, { weekday: 'short' });
-  return `<section class="block" aria-labelledby="didh" style="margin-top: 28px">
-    <h2 class="rule" id="didh">What you did <span class="aside">this week, in your words</span></h2>
-    ${w.length ? w.map((x) => `<div class="did d-${x.p.domain}">
-      <p class="did-name"><span class="dot" aria-hidden="true"></span>${esc(x.p.name)} <span class="mono small muted">${x.entries.filter((e) => e.status).length}×</span></p>
-      <ul>${x.entries.map((e) => `<li><a class="mono small" href="${e.k === clock().today ? '#today' : `#day-${e.k}`}">${day(e.k)}</a>
-        ${e.note ? esc(e.note) : `<span class="muted">${e.status === 'min' ? 'Minimum version' : 'Done'}, no note</span>`}</li>`).join('')}</ul>
-    </div>`).join('')
-    : '<p class="sub">When you tick reset the house, journal, learn, hobby, connect, nature or service, add a few words about what you did. They collect here.</p>'}
-  </section>`;
-}
-
 // ---------- Week ----------
 function renderWeek() {
   const { today } = clock();
@@ -568,60 +646,82 @@ function renderWeek() {
   const days = Y.weekDays(ref);
   const isThis = ui.weekOffset === 0;
   const asOf = isThis ? today : days[6];
-  const stats = Y.weekStats(data, asOf);
-  const sum = Y.domainSummary(stats);
+  const tags = Y.weekTags(data, asOf);
+  const treat = Y.treatment(data, asOf);
+  const ess = Y.essentialsWeek(data, asOf);
   const counted = new Set(Y.weekFrame(data, asOf).counted); // days before you started stay blank
+  const shown = (k) => k <= today && counted.has(k);
+  const head = `<tr><th class="pname" scope="col"></th>${days.map((k) => { const n = Y.parseKey(k).toLocaleDateString(undefined, { weekday: 'narrow' });
+    return `<th scope="col" class="${k === today ? 'today' : ''}">${k > today ? n : `<a class="daylink" href="${k === today ? '#today' : `#day-${k}`}" aria-label="Log ${fmtDay(k)}">${n}</a>`}</th>`; }).join('')}<th scope="col"></th></tr>`;
+  const cellRow = (label, f, score = '', cls = '') => `<tr class="${cls}"><td class="pname">${label}</td>${days.map((k) => {
+    if (!shown(k)) return '<td><span class="cell future"></span></td>';
+    const v = f(k);
+    return `<td><span class="cell ${v === 'full' || v === true ? 'full' : v === 'min' ? 'min' : 'none'}"></span></td>`;
+  }).join('')}<td class="score">${score}</td></tr>`;
+  const lost = [...tags.filter((x) => !x.winnable).map((x) => ({ name: Y.TAGS[x.tag].label, done: x.done, target: x.target })), ...treat.filter((x) => !x.winnable)];
   let html = `<div class="weeknav">
     <button class="btn small quiet" data-act="wprev" aria-label="Previous week">← Prev</button>
     <b>${isThis ? 'This week' : `Week of ${fmtDay(days[0], { month: 'short', day: 'numeric' })}`}</b>
     <button class="btn small quiet" data-act="wnext" ${isThis ? 'disabled' : ''} aria-label="Next week">Next →</button>
   </div>
-  <div class="domains">${sum.map((x) => `<div class="dsum d-${x.domain}"><b>${Y.DOMAINS[x.domain].label}</b><span class="n">${x.done}</span><span class="mono small muted">/${x.target}</span></div>`).join('')}</div>
-  <table class="grid"><thead><tr><th class="pname" scope="col">Practice</th>
-    ${days.map((k) => { const n = Y.parseKey(k).toLocaleDateString(undefined, { weekday: 'narrow' });
-      return `<th scope="col" class="${k === today ? 'today' : ''}">${k > today ? n : `<a class="daylink" href="${k === today ? '#today' : `#day-${k}`}" aria-label="Log ${fmtDay(k)}">${n}</a>`}</th>`; }).join('')}
-    <th scope="col" style="text-align: right">Week</th></tr></thead><tbody>`;
-  for (const dom of Y.DOMAIN_ORDER) {
-    const rows = stats.filter((x) => x.p.domain === dom);
-    if (!rows.length) continue;
-    html += `<tr class="dom d-${dom}"><td colspan="9">${Y.DOMAINS[dom].label}</td></tr>`;
-    for (const x of rows) {
-      html += `<tr><td class="pname">${esc(x.p.name)}</td>${days.map((k) => {
-        if (k > today || !counted.has(k)) return '<td><span class="cell future"></span></td>';
-        const st = Y.status(data, k, x.p);
-        return `<td><span class="cell ${st || 'none'}" title="${st ? (st === 'min' ? 'minimum' : 'done') : 'not done'}"></span></td>`;
-      }).join('')}<td class="score ${x.met ? 'met' : !x.winnable ? 'lost' : ''}">${x.done}/${x.target}</td></tr>`;
-    }
-  }
-  if ((data.settings.meds || []).length) {
-    html += `<tr class="dom"><td colspan="9" style="color: var(--ink); border-bottom-color: var(--ink)">Meds</td></tr>
-      <tr><td class="pname">Taken</td>${days.map((k) => {
-        if (k > today || !counted.has(k)) return '<td></td>';
-        const m = Y.medsStatus(data, k);
-        return `<td class="mono small">${m.all ? '✓' : m.taken ? `${m.taken}/${m.total}` : '<span class="muted">·</span>'}</td>`;
-      }).join('')}<td></td></tr>`;
-  }
-  html += `<tr class="dom d-emotional"><td colspan="9">Mood · energy · back</td></tr>`;
-  for (const [key, label] of [['mood', 'Mood'], ['energy', 'Energy'], ['back', 'Back pain']]) {
-    html += `<tr><td class="pname">${label}</td>${days.map((k) => `<td class="mono small">${Y.day(data, k).checkin?.[key] ?? '<span class="muted">·</span>'}</td>`).join('')}<td></td></tr>`;
-  }
-  // Name the targets that can't be reached any more, instead of leaving you to find the red scores.
-  const lost = stats.filter((x) => !x.winnable);
-  html += `</tbody></table>
-  <p class="small muted" style="margin-top: 12px"><span class="cell full"></span> done &nbsp; <span class="cell min"></span> minimum version (counts) &nbsp; <span class="lost">score in red</span>: target out of reach</p>
-  ${lost.length ? `<p class="small"><b>${isThis ? 'Out of reach this week' : 'Not reached that week'}:</b> ${lost.map((x) => `${esc(x.p.name)} <span class="mono lost">${x.done}/${x.target}</span>`).join(', ')}.${isThis ? ' Not enough days left to hit these. Minimum versions still count as practice; next week starts fresh.' : ''}</p>` : ''}
-  <p class="small muted">Tap a day's letter to change what you logged that day.</p>`;
+  <section class="block" aria-labelledby="fedh">
+    <h2 class="rule" id="fedh">Days each part of you was fed</h2>
+    <div class="tagbars">${tags.map((x) => `<div class="tagbar t-${x.tag}">
+      <span class="tc">${Y.TAGS[x.tag].label}</span>
+      <span class="track" aria-hidden="true"><span style="width: ${Math.min(100, Math.round((x.done / Math.max(1, x.target)) * 100))}%"></span></span>
+      <span class="mono small ${x.met ? 'met' : !x.winnable ? 'lost' : ''}">${x.done}/${x.target}</span>
+    </div>`).join('')}</div>
+    ${lost.length ? `<p class="small" style="margin-top: 10px"><b>${isThis ? 'Out of reach this week' : 'Not reached that week'}:</b> ${lost.map((x) => `${esc(x.name)} <span class="mono lost">${x.done}/${x.target}</span>`).join(', ')}.${isThis ? ' Not enough days left. Small versions still count as practice; next week starts fresh.' : ''}</p>` : ''}
+  </section>
+  <table class="grid"><thead>${head}</thead><tbody>
+    <tr class="dom"><td colspan="9">Fed</td></tr>
+    ${tags.map((x) => cellRow(`<span class="tc t-${x.tag}">${Y.TAGS[x.tag].label}</span>`, (k) => Y.tagsFed(data, k).has(x.tag), `${x.done}/${x.target}`, `t-${x.tag} tagrow`)).join('')}
+    <tr class="dom"><td colspan="9">Treatment</td></tr>
+    ${treat.map((x) => cellRow(esc(x.name), (k) => x.id === 'back' ? Y.anchorStatus(data, k, 'back') : x.id === 'strength' ? Y.didActivity(data, k, 'strength') : Y.medsStatus(data, k).all,
+      `<span class="${x.met ? 'met' : !x.winnable ? 'lost' : ''}">${x.done}/${x.target}</span>`)).join('')}
+    <tr class="dom"><td colspan="9">Essentials</td></tr>
+    ${cellRow('Supplements', (k) => Y.suppsStatus(data, k), `${ess.supps}/${ess.days}`)}
+    ${cellRow('Protein', (k) => Y.proteinStatus(data, k), `${ess.protein}/${ess.days}`)}
+    ${cellRow('Sleep on time', (k) => Y.anchorStatus(data, k, 'sleep'), `${ess.sleep}/${ess.days}`)}
+    <tr class="dom"><td colspan="9">Mood · energy · back</td></tr>
+    ${[['mood', 'Mood'], ['energy', 'Energy'], ['back', 'Back pain']].map(([key, label]) => `<tr><td class="pname">${label}</td>${days.map((k) => `<td class="mono small">${Y.day(data, k).checkin?.[key] ?? '<span class="muted">·</span>'}</td>`).join('')}<td></td></tr>`).join('')}
+  </tbody></table>
+  <p class="small muted" style="margin-top: 12px"><span class="cell full"></span> done &nbsp; <span class="cell min"></span> small version (counts). Meds sit under Treatment. Tap a day's letter to change what you logged that day.</p>`;
   html += renderDid(asOf);
   return html;
+}
+
+// The week in your own words, grouped by what it fed.
+function renderDid(asOf) {
+  const w = Y.weekByTag(data, asOf);
+  const { today } = clock();
+  return `<section class="block" aria-labelledby="didh" style="margin-top: 28px">
+    <h2 class="rule" id="didh">What you did <span class="aside">in your words</span></h2>
+    ${w.length ? w.map((x) => `<div class="did t-${x.tag}">
+      <p class="did-name"><span class="tag t-${x.tag}">${Y.TAGS[x.tag].label}</span> <span class="mono small muted">${x.days} day${x.days === 1 ? '' : 's'}</span></p>
+      <ul>${x.entries.map((e) => `<li><a class="mono small" href="${e.k === today ? '#today' : `#day-${e.k}`}">${fmtDay(e.k, { weekday: 'short' })}</a>
+        <span>${esc(e.name)}${e.note ? `: ${esc(e.note)}` : ''}${e.min ? ' <span class="muted">(small)</span>' : ''}</span></li>`).join('')}</ul>
+    </div>`).join('')
+    : '<p class="sub">Everything you log shows here, grouped by what it fed, with your notes.</p>'}
+  </section>`;
 }
 
 // ---------- Future self & settings ----------
 function renderMe() {
   const v = data.vision, s = data.settings;
-  const all = Y.practices(data).filter((p) => !p.removed);
   const days = [1, 2, 3, 4, 5, 6, 0];
   const dn = (i) => new Date(2026, 10, 29 + i).toLocaleDateString(undefined, { weekday: 'short' }); // 29 Nov 2026 is a Sunday
-  const options = ['strength', 'cardio', 'mobility'].map((id) => Y.practiceById(data, id)).filter(Boolean);
+  const lib = Y.activities(data);
+  const workouts = lib.filter((a) => a.tags.includes('physical'));
+  const projs = Y.projects(data);
+  const projRow = (p) => `<div class="setting-row proj" data-proj="${p.id}">
+    <div class="grow"><b>${esc(p.name)}</b>${p.status === 'done' && p.doneOn ? ` <span class="small muted">done ${fmtDay(p.doneOn, { month: 'short', day: 'numeric' })}</span>` : ''}</div>
+    <div class="inline">
+      <select data-pkind aria-label="${esc(p.name)}: kind" style="width: 120px">${Object.entries(Y.PROJECT_KINDS).map(([k, l]) => `<option value="${k}" ${p.kind === k ? 'selected' : ''}>${l}</option>`).join('')}</select>
+      <select data-pstatus aria-label="${esc(p.name)}: status" style="width: 120px">${['active', 'waiting', 'done'].map((st) => `<option value="${st}" ${p.status === st ? 'selected' : ''}>${st[0].toUpperCase() + st.slice(1)}</option>`).join('')}</select>
+      <button class="linkbtn" data-act="premove">Remove</button>
+    </div>
+  </div>`;
   return `<section class="block" aria-labelledby="fsh">
     <h1 class="big" id="fsh">Future self</h1>
     <p class="sub">In your own words. The coach shows you this when a week starts slipping.</p>
@@ -632,10 +732,46 @@ function renderMe() {
     <textarea id="vDay" data-vision="day" rows="10" placeholder="From waking up to going to bed.">${esc(v.day)}</textarea>
   </section>
 
+  <section class="block" aria-labelledby="tth">
+    <h2 class="rule" id="tth">Weekly targets</h2>
+    <p class="sub">Days a week each part of you gets fed. Anything you log counts for every tag it carries, once a day. Lower a target rather than miss it every week.</p>
+    ${Y.TAG_ORDER.map((t) => `<div class="setting-row"><div class="grow"><span class="tag t-${t}">${Y.TAGS[t].label}</span></div>
+      <input type="number" min="0" max="7" data-tagtarget="${t}" value="${s.tagTargets[t]}" aria-label="${Y.TAGS[t].label} days per week"></div>`).join('')}
+    <p class="small muted" style="margin-top: 8px">Treatment keeps its own targets: back &amp; core daily, strength on its rotation days, meds daily.</p>
+  </section>
+
+  <section class="block" aria-labelledby="prjh">
+    <h2 class="rule" id="prjh">Projects</h2>
+    <p class="sub">Skills you need, not ones you love: each with a finish line. Two active at a time, one home and one learning; the rest wait.</p>
+    ${['active', 'waiting', 'done'].map((st) => { const list = projs.filter((p) => p.status === st);
+      return list.length ? `<p class="kicker" style="margin-top: 14px">${st === 'active' ? 'Active' : st === 'waiting' ? 'Waiting' : 'Done'}</p>${list.map(projRow).join('')}` : ''; }).join('')}
+    <form class="inline" data-form="newproj" style="margin-top: 12px; flex-wrap: nowrap">
+      <input type="text" name="name" placeholder="Patch the bedroom plaster" aria-label="New project" style="flex: 3" required>
+      <select name="kind" aria-label="Kind" style="flex: 1; min-width: 110px">${Object.entries(Y.PROJECT_KINDS).map(([k, l]) => `<option value="${k}">${l}</option>`).join('')}</select>
+      <button class="btn small" type="submit">Add</button>
+    </form>
+  </section>
+
+  <section class="block" aria-labelledby="libh">
+    <h2 class="rule" id="libh">Your activities</h2>
+    <p class="sub">What you log, and what each one feeds by default. You can change the tags on any single entry too.</p>
+    ${lib.map((a) => `<div class="libitem" data-lib="${a.id}">
+      <div class="inline" style="justify-content: space-between; flex-wrap: nowrap">
+        <input type="text" data-libname value="${esc(a.name)}" aria-label="Activity name" style="flex: 1">
+        <button class="linkbtn" data-act="libremove">Remove</button>
+      </div>
+      ${tagToggles(a.tags, (t) => `data-act="libtag" data-tag="${t}"`)}
+    </div>`).join('')}
+    <form class="inline" data-form="newact" style="margin-top: 12px; flex-wrap: nowrap">
+      <input type="text" name="name" placeholder="Pottery" aria-label="New activity" style="flex: 3" required>
+      <button class="btn small" type="submit">Add</button>
+    </form>
+  </section>
+
   <section class="block" aria-labelledby="nh">
     <h2 class="rule" id="nh">Notifications</h2>
-    <div class="setting-row"><div class="grow"><b>Morning Hour starts</b></div><input type="time" data-set="morningTime" value="${s.morningTime}" aria-label="Morning Hour time"></div>
-    <div class="setting-row"><div class="grow"><b>The Pivot</b><div class="small muted">One concrete next action after work.</div></div><input type="time" data-set="pivotTime" value="${s.pivotTime}" aria-label="Pivot time"></div>
+    <div class="setting-row"><div class="grow"><b>Morning anchors</b></div><input type="time" data-set="morningTime" value="${s.morningTime}" aria-label="Morning time"></div>
+    <div class="setting-row"><div class="grow"><b>The Pivot</b><div class="small muted">One concrete next thing after work.</div></div><input type="time" data-set="pivotTime" value="${s.pivotTime}" aria-label="Pivot time"></div>
     <div class="setting-row"><div class="grow"><b>Evening check-in</b></div><input type="time" data-set="checkinTime" value="${s.checkinTime}" aria-label="Check-in time"></div>
     <p class="small muted" id="pushStatus" style="margin: 12px 0 8px"></p>
     <div class="inline"><button class="btn small" id="pushToggle" data-act="push">Turn on notifications</button>
@@ -643,21 +779,10 @@ function renderMe() {
   </section>
 
   <section class="block" aria-labelledby="rh">
-    <h2 class="rule" id="rh">Morning Hour rotation</h2>
-    <p class="sub">Every day: light → back &amp; core → <b>workout block</b> → meditation → journal. The workout block rotates:</p>
+    <h2 class="rule" id="rh">Workout suggestions</h2>
+    <p class="sub">The morning suggests one workout by weekday. Strength's weekly target is its number of days here.</p>
     ${days.map((i) => `<div class="setting-row"><div class="grow">${dn(i)}</div>
-      <select data-rot="${i}" aria-label="${dn(i)} workout" style="width: 200px">${options.map((p) => `<option value="${p.id}" ${s.rotation[i] === p.id ? 'selected' : ''}>${esc(p.name)}</option>`).join('')}</select></div>`).join('')}
-  </section>
-
-  <section class="block" aria-labelledby="ph">
-    <h2 class="rule" id="ph">Practices &amp; weekly targets</h2>
-    <p class="sub">Days per week. Lower a target rather than miss it every week; pause what isn't for this season. Workouts in the rotation count one per rotation day; change the rotation to change them.</p>
-    ${Y.DOMAIN_ORDER.map((dom) => `<p class="kicker d-${dom}" style="margin-top: 14px"><span class="domain-label">${Y.DOMAINS[dom].label}</span></p>
-      ${all.filter((p) => p.domain === dom).map((p) => `<div class="setting-row d-${dom}">
-        <label class="toggle grow"><input type="checkbox" data-active="${p.id}" ${p.active ? 'checked' : ''}> <span>${esc(p.name)}${p.active ? '' : ' <span class="muted small">(paused)</span>'}</span></label>
-        ${Y.rotationDays(data, p.id) ? `<span class="mono small muted" title="Set by the Morning Hour rotation">${Y.rotationDays(data, p.id)} · rotation</span>`
-          : `<input type="number" min="1" max="7" data-target="${p.id}" value="${p.target}" aria-label="${esc(p.name)} days per week" ${p.active ? '' : 'disabled'}>`}
-      </div>`).join('')}`).join('')}
+      <select data-rot="${i}" aria-label="${dn(i)} workout" style="width: 200px">${workouts.map((a) => `<option value="${a.id}" ${s.rotation[i] === a.id ? 'selected' : ''}>${esc(a.name)}</option>`).join('')}</select></div>`).join('')}
   </section>
 
   <section class="block" aria-labelledby="nuh">
@@ -670,7 +795,7 @@ function renderMe() {
 
   <section class="block" aria-labelledby="mdsh">
     <h2 class="rule" id="mdsh">Meds</h2>
-    <p class="sub">A daily checklist, kept apart from supplements and from every weekly target. Names stay in your own data, and reminders never show them.</p>
+    <p class="sub">A daily checklist in the essentials, and a treatment record in the week. Names stay in your own data, and reminders never show them.</p>
     <label class="field" for="medsList">Daily meds (comma separated)</label>
     <input type="text" id="medsList" data-set="meds" value="${esc((s.meds || []).join(', '))}">
     <div class="setting-row"><div class="grow"><b>Reminder if not logged by</b><div class="small muted">Sent only when a med isn't ticked yet.</div></div><input type="time" data-set="medsTime" value="${s.medsTime}" aria-label="Meds reminder time"></div>
@@ -703,8 +828,24 @@ function render() {
 }
 
 // ---------- Interaction ----------
+// Projects: two active at a time, one of each kind. Making one active moves the other of
+// its kind to waiting.
+function setProjectStatus(pid, status) {
+  const p = (data.projects[pid] ||= {});
+  if (status === 'active') {
+    const other = Y.activeProjects(data).find((x) => x.id !== pid && x.kind === (p.kind || 'home'));
+    if (other) { data.projects[other.id].status = 'waiting'; toast(`${other.name} moved to waiting.`); }
+  }
+  p.status = status;
+  if (status === 'done') p.doneOn = clock().today; else delete p.doneOn;
+}
+function libPatch(id) {
+  // Changes to a default activity are stored as overrides; your own activities live whole.
+  return (data.activities[id] ||= {});
+}
+
 $('#view').addEventListener('click', (e) => {
-  const b = e.target.closest('[data-act], [data-scale]');
+  const b = e.target.closest('[data-act], [data-scale], [data-logtag]');
   if (!b) return;
   const today = logDay();
   if (b.dataset.scale) {
@@ -713,25 +854,80 @@ $('#view').addEventListener('click', (e) => {
     if (d.checkin[b.dataset.scale] === v) delete d.checkin[b.dataset.scale]; else d.checkin[b.dataset.scale] = v;
     save(); render(); return;
   }
-  const id = b.closest('[data-id]')?.dataset.id || b.dataset.id;
+  if (b.dataset.logtag) { b.setAttribute('aria-pressed', b.getAttribute('aria-pressed') !== 'true'); return; }
+  const id = b.closest('[data-id]')?.dataset.id;
+  const eid = b.closest('[data-entry]')?.dataset.entry;
+  const lid = b.closest('[data-lib]')?.dataset.lib;
+  const pid = b.closest('[data-proj]')?.dataset.proj;
   switch (b.dataset.act) {
-    case 'full': setDone(today, id, Y.status(data, today, Y.practiceById(data, id)) === 'full' ? null : 'full'); break;
-    case 'min': setDone(today, id, 'min'); break;
+    case 'full': setAnchor(today, id, Y.anchorStatus(data, today, id) === 'full' ? null : 'full'); break;
+    case 'min': setAnchor(today, id, 'min'); break;
     case 'editnote': ui.editNote = id; render(); document.querySelector(`[data-note="${id}"]`)?.focus(); break;
     case 'why': ui.open.has(id) ? ui.open.delete(id) : ui.open.add(id); render(); break;
-    case 'showall': ui.showAll = !ui.showAll; render(); break;
-    case 'pick-min': case 'pick-full': {
-      const d = dayRec(today); d.done ||= {};
-      d.done[id] = b.dataset.act === 'pick-full' ? 'full' : (d.done[id] === 'full' ? 'full' : 'min');
-      delete d.pivot;
-      if (!b.dataset.bonus) d.pivotDone = id;
-      save(); render();
-      toast(b.dataset.bonus ? 'Bonus logged.' : b.dataset.act === 'pick-full' ? 'Logged. That is a vote for who you are becoming.' : 'Started. Keep going if you want to; it already counts.');
+    case 'essentials': ui.essentialsOpen = !ui.essentialsOpen; render(); break;
+    case 'quick': {
+      const a = Y.activityById(data, b.dataset.a);
+      const mine = Y.entries(data, today).find((x) => x.a === a.id);
+      if (mine) { ui.editEntry = mine.id; render(); break; }
+      logEntry(today, { a: a.id, name: a.name, tags: [...a.tags] });
+      render(); toast(`${a.name} logged. Add a note below if you like.`);
       break;
     }
-    case 'pivot-nsdr': dayRec(today).done ||= {}; dayRec(today).done.nsdr = 'min'; save(); render(); toast('NSDR logged. Now the one thing.'); break;
+    case 'psession': {
+      const p = Y.projects(data).find((x) => x.id === b.dataset.p);
+      logEntry(today, { project: p.id, name: p.name, tags: ['capability'] });
+      render(); toast('Session logged. What did you get done?');
+      document.querySelector('#did')?.scrollIntoView({ block: 'start' });
+      break;
+    }
+    case 'pv-min': case 'pv-full': {
+      const pick = Y.pivotPick(data, today);
+      const o = pick?.[b.dataset.opt];
+      if (!o) break;
+      const d = dayRec(today);
+      const nid = logEntry(today, { a: o.a, project: o.project, name: o.name, tags: [...o.tags], min: b.dataset.act === 'pv-min' });
+      delete d.pivot;
+      if (!b.dataset.bonus) d.pivotDone = nid;
+      save(); render();
+      toast(b.dataset.bonus ? 'Bonus logged.' : b.dataset.act === 'pv-full' ? 'Logged. That is a vote for who you are becoming.' : 'Started. Keep going if you want to; it already counts.');
+      break;
+    }
+    case 'pivot-nsdr': {
+      const a = Y.activityById(data, 'nsdr');
+      logEntry(today, { a: 'nsdr', name: a.name, tags: [...a.tags], min: true });
+      ui.editEntry = null; render(); toast('NSDR logged. Now the one thing.');
+      break;
+    }
     case 'couch': dayRec(today).pivot = 'couch'; save(); render(); break;
     case 'uncouch': delete dayRec(today).pivot; save(); render(); break;
+    case 'logopen': ui.logOpen = true; ui.logPrefill = null; render(); document.querySelector('[data-form="log"]')?.scrollIntoView({ block: 'center' }); $('#logName')?.focus(); break;
+    case 'logclose': ui.logOpen = false; render(); break;
+    case 'eedit': ui.editEntry = eid; render(); document.querySelector(`[data-enote="${eid}"]`)?.focus(); break;
+    case 'edone': ui.editEntry = null; render(); break;
+    case 'etag': {
+      const e0 = Y.entries(data, today).find((x) => x.id === eid);
+      const t = b.dataset.tag;
+      const tags = e0.tags.includes(t) ? e0.tags.filter((x) => x !== t) : [...e0.tags, t];
+      ui.editEntry = Y.updateEntry(data, today, eid, { tags: Y.TAG_ORDER.filter((x) => tags.includes(x)) });
+      save(); render();
+      break;
+    }
+    case 'eremove': {
+      Y.removeEntry(data, today, eid);
+      const d = dayRec(today); if (d.pivotDone === eid) delete d.pivotDone;
+      ui.editEntry = null; save(); render(); toast('Removed.');
+      break;
+    }
+    case 'libtag': {
+      const cur = Y.activityById(data, lid).tags;
+      const t = b.dataset.tag;
+      const tags = cur.includes(t) ? cur.filter((x) => x !== t) : [...cur, t];
+      libPatch(lid).tags = Y.TAG_ORDER.filter((x) => tags.includes(x));
+      save(); render();
+      break;
+    }
+    case 'libremove': libPatch(lid).removed = true; save(); render(); toast('Removed from your library. Past entries keep their name and tags.'); break;
+    case 'premove': data.projects[pid].removed = true; save(); render(); break;
     case 'food': { const f = Y.PROTEIN_FOODS[Number(b.dataset.i)]; (dayRec(today).protein ||= []).push({ name: f.name, g: f.g }); save(); render(); break; }
     case 'unfood': dayRec(today).protein.splice(Number(b.dataset.i), 1); save(); render(); break;
     case 'wprev': ui.weekOffset--; render(); break;
@@ -743,17 +939,54 @@ $('#view').addEventListener('click', (e) => {
     case 'signin': lsSet(LOCAL_ONLY, null); startSync(); break;
   }
 });
+// Typing a known activity or project fills in its tags.
+$('#view').addEventListener('input', (e) => {
+  if (e.target.id !== 'logName') return;
+  const m = matchLog(e.target.value);
+  $('#saveLibWrap').hidden = !!m || !e.target.value.trim();
+  if (m) document.querySelectorAll('[data-logtag]').forEach((b) => b.setAttribute('aria-pressed', m.tags.includes(b.dataset.logtag)));
+});
 $('#view').addEventListener('submit', (e) => {
-  const f = e.target.closest('[data-form="protein"]');
+  const f = e.target.closest('form[data-form]');
   if (!f) return;
   e.preventDefault();
-  const g = Math.round(Number(f.g.value));
-  if (!(g > 0)) return f.g.focus();
-  (dayRec(logDay()).protein ||= []).push({ name: f.name.value.trim() || 'Other', g });
-  save(); render();
+  const kind = f.dataset.form;
+  if (kind === 'protein') {
+    const g = Math.round(Number(f.g.value));
+    if (!(g > 0)) return f.g.focus();
+    (dayRec(logDay()).protein ||= []).push({ name: f.name.value.trim() || 'Other', g });
+    save(); render();
+  } else if (kind === 'log') {
+    const name = f.name.value.trim();
+    const tags = [...f.querySelectorAll('[data-logtag][aria-pressed="true"]')].map((b) => b.dataset.logtag);
+    if (!name) return f.name.focus();
+    if (!tags.length) { $('#logErr').textContent = 'Pick at least one thing it fed.'; return; }
+    let m = matchLog(name);
+    if (!m && f.savelib.checked) {
+      const aid = Y.newId();
+      data.activities[aid] = { name, tags, created: clock().today };
+      m = { a: aid, name };
+    }
+    const id = logEntry(logDay(), { a: m?.a, project: m?.project, name: m?.name || name, tags, note: f.note.value.trim(), min: f.min.checked });
+    ui.logOpen = false; ui.editEntry = f.note.value.trim() ? null : id;
+    save(); render(); toast('Logged.');
+  } else if (kind === 'newproj') {
+    const name = f.name.value.trim();
+    if (!name) return;
+    const pid = Y.newId();
+    data.projects[pid] = { name, kind: f.kind.value, status: 'waiting', created: new Date().toISOString() };
+    if (!Y.activeProjects(data).some((p) => p.kind === f.kind.value)) setProjectStatus(pid, 'active');
+    save(); render();
+  } else if (kind === 'newact') {
+    const name = f.name.value.trim();
+    if (!name) return;
+    data.activities[Y.newId()] = { name, tags: [], created: clock().today };
+    save(); render(); toast('Added. Now pick what it feeds.');
+  }
 });
 $('#view').addEventListener('change', (e) => {
   const t = e.target, today = logDay();
+  const pid = t.closest('[data-proj]')?.dataset.proj;
   if (t.dataset.med) { const d = dayRec(today); d.meds ||= {}; if (t.checked) d.meds[t.dataset.med] = true; else delete d.meds[t.dataset.med]; save(); render(); }
   else if (t.dataset.supp) { const d = dayRec(today); d.supps ||= {}; if (t.checked) d.supps[t.dataset.supp] = true; else delete d.supps[t.dataset.supp]; save(); render(); }
   else if (t.dataset.ci) { const d = dayRec(today); d.checkin ||= {}; const v = t.value.trim(); if (v) d.checkin[t.dataset.ci] = v; else delete d.checkin[t.dataset.ci]; save(); }
@@ -762,6 +995,15 @@ $('#view').addEventListener('change', (e) => {
     if (v) d.notes[t.dataset.note] = v; else delete d.notes[t.dataset.note];
     ui.editNote = null; save(); render();
   }
+  else if (t.dataset.enote) { ui.editEntry = Y.updateEntry(data, today, t.dataset.enote, { note: t.value.trim() }); save(); }
+  else if (t.hasAttribute('data-emin')) {
+    const eid = t.closest('[data-entry]').dataset.entry;
+    ui.editEntry = Y.updateEntry(data, today, eid, { min: t.checked }); save(); render();
+  }
+  else if (t.hasAttribute('data-libname')) { const v = t.value.trim(); if (v) { libPatch(t.closest('[data-lib]').dataset.lib).name = v; save(); } }
+  else if (t.hasAttribute('data-pstatus')) { setProjectStatus(pid, t.value); save(); render(); }
+  else if (t.hasAttribute('data-pkind')) { data.projects[pid].kind = t.value; save(); render(); }
+  else if (t.dataset.tagtarget) { data.settings.tagTargets[t.dataset.tagtarget] = Math.min(7, Math.max(0, Math.round(Number(t.value)) || 0)); save(); }
   else if (t.dataset.vision) { data.vision[t.dataset.vision] = t.value.trim(); save(); }
   else if (t.dataset.set) {
     const k = t.dataset.set;
@@ -770,8 +1012,6 @@ $('#view').addEventListener('change', (e) => {
     save(); if (/Time$/.test(k) || k === 'meds') saveServerSettings();
   }
   else if (t.dataset.rot) { data.settings.rotation[t.dataset.rot] = t.value; save(); }
-  else if (t.dataset.active) { (data.practices[t.dataset.active] ||= {}).active = t.checked; save(); render(); }
-  else if (t.dataset.target) { (data.practices[t.dataset.target] ||= {}).target = Math.min(7, Math.max(1, Math.round(Number(t.value)) || 1)); save(); }
   else if (t.hasAttribute('data-theme-pick')) { localStorage.setItem('you2-theme', t.value); applyTheme(); }
 });
 
@@ -780,9 +1020,10 @@ function route() {
   ui.tab = ['week', 'me'].includes(h) ? h : 'today';
   const m = /^day-(\d{4}-\d{2}-\d{2})$/.exec(h);
   ui.day = m && m[1] < clock().today ? m[1] : null;
+  if (h === 'meds') ui.essentialsOpen = true;
   render();
   // A notification opens a section: jump there once the fonts have settled the layout.
-  if (['pivot', 'checkin', 'morning', 'meds'].includes(h)) document.fonts.ready.then(() => document.getElementById(h)?.scrollIntoView({ block: 'start' }));
+  if (['pivot', 'checkin', 'morning', 'meds', 'essentials', 'did'].includes(h)) document.fonts.ready.then(() => document.getElementById(h)?.scrollIntoView({ block: 'start' }));
   else window.scrollTo(0, 0);
 }
 window.addEventListener('hashchange', route);

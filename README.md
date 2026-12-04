@@ -1,21 +1,25 @@
 # You2
 
-Daily practices toward the evolved version of yourself: physical, mental, emotional and
-spiritual. Weekly targets instead of streaks, a minimum version of every practice, a
-direct coach, and "the Pivot": one concrete next action at the moment after work when
-the couch pulls hardest.
+Daily practices toward the evolved version of yourself. Three layers: daily essentials
+(meds, supplements, protein, sleep), anchors (morning light, back & core, the house reset,
+the check-in), and the life: activities you log, each tagged with what it fed (physical,
+mental, emotional, spiritual, joy, nature, capability). The week counts the days each tag
+was fed, against weekly targets, instead of streaks. Projects with a finish line, a direct
+coach, and "the Pivot": one concrete next thing at the moment after work when the couch
+pulls hardest.
 
 A single web page (installable on iPhone and PC, works offline) that syncs through the
-same Supabase project as Circle. Paper design: ink on off-white, with five muted accents
-(rust: physical, ink blue: mental, plum: emotional, moss: spiritual, ochre: attention).
+same Supabase project as Circle. Paper design: ink on off-white, with seven muted tag
+colors (rust: physical, ink blue: mental, plum: emotional, teal: spiritual, saffron: joy,
+moss: nature, slate: capability) and a yellow highlighter for attention.
 
 ## Files
 
 | File | What it is |
 |---|---|
 | `index.html` | The whole app: Today, Week, Future self |
-| `supabase/functions/_shared/you2-core.js` | The practices, weekly targets, the Pivot pick, the coach's lines, the sync merge. Shared by the app and the server |
-| `supabase/functions/you2-notify/` | Notifications: Morning Hour, the Pivot, the check-in |
+| `supabase/functions/_shared/you2-core.js` | Anchors, the activity library, tags and weekly targets, projects, the Pivot pick, the coach's lines, the sync merge. Shared by the app and the server |
+| `supabase/functions/you2-notify/` | Notifications: morning, the Pivot, the check-in, meds |
 | `supabase/you2.sql` | Database tables (all `you2_`), row-level security, the schedule |
 | `config.js` | Supabase URL, publishable key, public notification key: all safe to publish |
 | `sw.js`, `manifest.webmanifest`, `icons/` | Offline support and the Home Screen icon |

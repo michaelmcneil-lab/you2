@@ -9,32 +9,37 @@ export function morningMessage(doc: Doc, today: string): Payload {
   const w = Y.workoutFor(doc, today);
   const back = Y.recentBack(doc, today).filter((v: number) => v >= 3).length;
   return {
-    title: `Morning Hour · ${w.name}`,
+    title: `Morning · ${w.name} day`,
     body: back >= 3 ? `Back has been sore ${back} of the last 5 days. Lights on, back & core first: 10 minutes.`
-      : "Lights on. Back & core first: 10 minutes. The rest gets easier from there.",
+      : `Lights on, then back & core: 10 minutes. After that, ${Y.lc(w.name)} if you choose.`,
     url: `${APP_URL}#morning`, tag: "morning",
   };
 }
 export function pivotMessage(doc: Doc, today: string): Payload | null {
   const d = Y.day(doc, today);
   if (d.pivot === "couch" || d.pivotDone) return null; // already decided tonight
-  const pick = Y.pivotPick(doc, today);
   if (Y.hardStretch(doc, today)) {
     return { title: "The Pivot", body: "Hard week. Just the smallest thing: 10 minutes of NSDR, lying down. That counts.", url: `${APP_URL}#pivot`, tag: "pivot" };
   }
-  if (!pick) return null; // everything for the evening is met or done
+  const pick = Y.pivotPick(doc, today);
+  if (!pick) return null; // every part of you is fed for the week, or today
+  const f = pick.first;
   const off = Y.offTrack(doc, today);
   if (off.off) {
     const why = String(doc.vision.why || "").trim().split(/(?<=[.!?])\s/).slice(-1)[0];
     return {
       title: "Your future self",
-      body: `${why ? `“${why}” ` : "The week is slipping. "}One move gets it back in reach: ${Y.lc(pick.p.name)}. Even ${Y.lc(pick.p.min)}.`,
+      body: `${why ? `“${why}” ` : "The week is slipping. "}One move gets it back in reach: ${Y.lc(f.name)}. Even ${Y.lc(f.min)}.`,
       url: `${APP_URL}#pivot`, tag: "pivot",
     };
   }
+  const hungry = pick.hungry.map((x: { tag: string }) => Y.TAGS[x.tag as keyof typeof Y.TAGS].label);
+  const str = pick.strength;
+  const reason = (f as { why?: string }).why === "strength" && str ? `Strength day, ${str.done} of ${str.target} this week.`
+    : hungry.length ? `${hungry.join(" and ")} ${hungry.length === 1 ? "needs" : "need"} feeding this week.` : "";
   return {
-    title: `The Pivot · ${pick.p.name}`,
-    body: `${pick.done} of ${pick.target} this week, ${pick.left} day${pick.left === 1 ? "" : "s"} left. Start small: ${Y.lc(pick.p.min)}.`,
+    title: `The Pivot · ${f.name}`,
+    body: `${reason ? reason + " " : ""}Start small: ${Y.lc(f.min)}.${pick.second ? ` Or ${Y.lc(pick.second.name)}.` : ""}`,
     url: `${APP_URL}#pivot`, tag: "pivot",
   };
 }

@@ -8,9 +8,12 @@ Deno.test("morning names the day's workout", () => {
   assert.match(morningMessage(Y.normalize({}), "2026-11-30").title, /Strength/);
 });
 
-Deno.test("the Pivot names a practice, and says nothing on a logged couch night", () => {
+Deno.test("the Pivot names an activity and why, and says nothing on a logged couch night", () => {
   const doc = Y.normalize({});
-  assert.match(pivotMessage(doc, "2026-12-01")!.title, /The Pivot · /);
+  const msg = pivotMessage(doc, "2026-12-01")!;
+  assert.match(msg.title, /The Pivot · /);
+  assert.match(msg.body, /need(s)? feeding this week/);
+  assert.match(pivotMessage(Y.normalize({}), "2026-12-03")!.body, /^Strength day, 0 of/);
   doc.days[WED] = { pivot: "couch" };
   assert.equal(pivotMessage(doc, WED), null);
 });
