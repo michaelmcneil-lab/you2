@@ -564,7 +564,7 @@ function renderLog(k) {
 function logForm() {
   const lib = Y.activities(data);
   const projs = Y.projects(data).filter((p) => p.status !== 'done');
-  const pre = ui.logPrefill || { name: '', tags: [] };
+  const pre = { name: '', tags: [], note: '', min: false, savelib: true, ...(ui.logPrefill || {}) };
   return `<form class="card" data-form="log" style="margin-top: 12px" autocomplete="off">
     <label class="field" for="logName">What did you do?</label>
     <input type="text" id="logName" name="name" list="libList" value="${esc(pre.name)}" placeholder="Oud, run outside, call my sister…" required>
@@ -572,10 +572,10 @@ function logForm() {
     <p class="field" style="margin: 12px 0 4px">What it fed</p>
     ${tagToggles(pre.tags, (t) => `data-logtag="${t}"`)}
     <label class="field" for="logNote" style="margin-top: 12px">Note</label>
-    <textarea id="logNote" name="note" rows="2" placeholder="A few words, for Sunday's you."></textarea>
+    <textarea id="logNote" name="note" rows="2" placeholder="A few words, for Sunday's you.">${esc(pre.note)}</textarea>
     <div class="inline" style="margin-top: 8px">
-      <label class="toggle small"><input type="checkbox" name="min"> Small version</label>
-      <label class="toggle small" id="saveLibWrap"><input type="checkbox" name="savelib" checked> Add to my library</label>
+      <label class="toggle small"><input type="checkbox" name="min" ${pre.min ? 'checked' : ''}> Small version</label>
+      <label class="toggle small" id="saveLibWrap" ${matchLog(pre.name) || !pre.name.trim() ? 'hidden' : ''}><input type="checkbox" name="savelib" ${pre.savelib ? 'checked' : ''}> Add to my library</label>
     </div>
     <p class="err" id="logErr" role="alert"></p>
     <div class="inline"><button class="btn primary small" type="submit">Log it</button><button class="btn quiet small" type="button" data-act="logclose">Cancel</button></div>
@@ -814,14 +814,32 @@ function renderMe() {
   </section>`;
 }
 
+// Keep what you were typing when the page redraws (a sync from another device, the
+// once-a-minute refresh, another tap): the open log form, any unsaved text, and focus.
+function keepDrafts() {
+  const f = $('form[data-form="log"]');
+  if (f) ui.logPrefill = { name: f.name.value, note: f.note.value, min: f.min.checked, savelib: f.savelib.checked,
+    tags: [...f.querySelectorAll('[data-logtag][aria-pressed="true"]')].map((b) => b.dataset.logtag) };
+  const key = (el) => el.id ? `#${el.id}` : el.dataset.enote ? `[data-enote="${el.dataset.enote}"]` : el.dataset.note ? `[data-note="${el.dataset.note}"]` : null;
+  const typed = [...document.querySelectorAll('#view textarea, #view input[type=text]')]
+    .filter((el) => key(el) && el.value !== el.defaultValue).map((el) => [key(el), el.value]);
+  const a = document.activeElement, focus = a && $('#view').contains(a) && key(a) ? { k: key(a), s: a.selectionStart, e: a.selectionEnd } : null;
+  return () => {
+    for (const [k, v] of typed) { const el = document.querySelector(k); if (el) el.value = v; }
+    if (focus) { const el = document.querySelector(focus.k); if (el) { el.focus({ preventScroll: true }); try { el.setSelectionRange(focus.s, focus.e); } catch (e) {} } }
+  };
+}
+
 function render() {
   const { today } = clock();
+  const restore = keepDrafts();
   $('#dateline').textContent = fmtDay(today);
   document.querySelectorAll('nav.tabs a').forEach((a) => a.setAttribute('aria-current', a.dataset.tab === ui.tab ? 'page' : 'false'));
   const view = $('#view');
   // Keep the place you were reading when the page redraws.
   const y = window.scrollY;
   view.innerHTML = ui.tab === 'week' ? renderWeek() : ui.tab === 'me' ? renderMe() : renderToday();
+  restore();
   window.scrollTo(0, y);
   if (ui.tab === 'me') { showPushStatus(); showAccount(); }
   setStatus();
@@ -901,7 +919,7 @@ $('#view').addEventListener('click', (e) => {
     case 'couch': dayRec(today).pivot = 'couch'; save(); render(); break;
     case 'uncouch': delete dayRec(today).pivot; save(); render(); break;
     case 'logopen': ui.logOpen = true; ui.logPrefill = null; render(); document.querySelector('[data-form="log"]')?.scrollIntoView({ block: 'center' }); $('#logName')?.focus(); break;
-    case 'logclose': ui.logOpen = false; render(); break;
+    case 'logclose': ui.logOpen = false; ui.logPrefill = null; render(); break;
     case 'eedit': ui.editEntry = eid; render(); document.querySelector(`[data-enote="${eid}"]`)?.focus(); break;
     case 'edone': ui.editEntry = null; render(); break;
     case 'etag': {
@@ -968,7 +986,8 @@ $('#view').addEventListener('submit', (e) => {
       m = { a: aid, name };
     }
     const id = logEntry(logDay(), { a: m?.a, project: m?.project, name: m?.name || name, tags, note: f.note.value.trim(), min: f.min.checked });
-    ui.logOpen = false; ui.editEntry = f.note.value.trim() ? null : id;
+    ui.logOpen = false; ui.logPrefill = null; ui.editEntry = f.note.value.trim() ? null : id;
+    f.reset();
     save(); render(); toast('Logged.');
   } else if (kind === 'newproj') {
     const name = f.name.value.trim();
