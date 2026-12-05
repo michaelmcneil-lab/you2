@@ -212,7 +212,7 @@ textarea { min-height: 64px; resize: vertical; line-height: 1.45; }
 
 /* Bottom tabs */
 nav.tabs { position: fixed; left: 0; right: 0; bottom: 0; background: var(--paper); border-top: 1.5px solid var(--ink); padding-bottom: env(safe-area-inset-bottom); z-index: 5; }
-nav.tabs .wrap { display: grid; grid-template-columns: repeat(3, 1fr); }
+nav.tabs .wrap { display: grid; grid-template-columns: repeat(4, 1fr); }
 nav.tabs a { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 9px 0 10px; text-decoration: none; color: var(--pencil); font-size: 12.5px; }
 nav.tabs a svg { width: 22px; height: 22px; }
 nav.tabs a[aria-current="page"] { color: var(--ink); font-weight: 600; }
@@ -250,6 +250,7 @@ hr.rule { border: 0; border-top: 1px solid var(--rule); margin: 18px 0; }
     <a href="#today" data-tab="today"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="12" cy="12" r="4"></circle><path d="M12 2.5v2.5M12 19v2.5M2.5 12H5M19 12h2.5M5.3 5.3l1.8 1.8M16.9 16.9l1.8 1.8M5.3 18.7l1.8-1.8M16.9 7.1l1.8-1.8"></path></svg>Today</a>
     <a href="#week" data-tab="week"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><rect x="3" y="4.5" width="18" height="16" rx="1.5"></rect><path d="M3 9.5h18M8 2.5v4M16 2.5v4M7 13.5h2M11 13.5h2M15 13.5h2M7 17h2M11 17h2"></path></svg>Week</a>
     <a href="#me" data-tab="me"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="12" cy="8" r="3.5"></circle><path d="M4.5 20.5c1.2-3.8 4-5.5 7.5-5.5s6.3 1.7 7.5 5.5"></path></svg>Future self</a>
+    <a href="#settings" data-tab="settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"></path><circle cx="16" cy="7" r="2"></circle><circle cx="10" cy="17" r="2"></circle></svg>Settings</a>
   </div>
 </nav>
 
@@ -357,7 +358,7 @@ function weekLine(today) {
   const met = tags.filter((x) => x.met).length;
   const { counted } = Y.weekFrame(data, today);
   const n = counted.filter((k) => k <= today).reduce((a, k) => a + Y.entries(data, k).length, 0);
-  return `This week: ${met} of ${tags.length} fed to target · ${n} thing${n === 1 ? '' : 's'} logged · <a href="#day-${Y.addDays(today, -1)}">Log yesterday</a>`;
+  return `This week: ${met} of ${tags.length} tags at target · ${n} thing${n === 1 ? '' : 's'} logged · <a href="#day-${Y.addDays(today, -1)}">Log yesterday</a>`;
 }
 
 function renderToday() {
@@ -431,7 +432,7 @@ function renderEssentials(k, hm, past = false) {
     <div id="meds">
       ${m.total ? `<p class="kicker" style="margin-top: 10px">Meds · ${m.taken} / ${m.total}</p>
         <div class="checks">${s.meds.map((x) => `<label class="check"><input type="checkbox" data-med="${esc(x)}" ${d.meds?.[x] ? 'checked' : ''}> ${esc(x)}</label>`).join('')}</div>`
-        : '<p class="sub" style="margin-top: 8px">Add your daily meds under Future self → Meds.</p>'}
+        : '<p class="sub" style="margin-top: 8px">Add your daily meds under Settings → Meds.</p>'}
     </div>
     <p class="kicker" style="margin-top: 14px">Supplements · ${supps.filter((x) => d.supps?.[x]).length} / ${supps.length}</p>
     <div class="checks">${supps.map((x) => `<label class="check"><input type="checkbox" data-supp="${esc(x)}" ${d.supps?.[x] ? 'checked' : ''}> ${esc(x)}</label>`).join('')}</div>
@@ -470,10 +471,24 @@ function renderMorning(k, past = false) {
   </section>`;
 }
 
+// Why the week is slipping, by name: what can't be reached any more, and what is behind
+// an even pace for the days gone so far.
+function slipping(today) {
+  const { idx, avail } = Y.weekFrame(data, today);
+  const tags = Y.weekTags(data, today).map((x) => ({ ...x, name: Y.TAGS[x.tag].label }));
+  const treat = Y.treatment(data, today).filter((x) => x.id !== 'meds');
+  const all = [...treat, ...tags];
+  const lost = all.filter((x) => !x.winnable);
+  const behind = all.filter((x) => x.winnable && x.need > 0 && x.done < (x.target * idx) / avail - 0.5);
+  const say = (xs) => xs.map((x) => `${esc(x.name)} ${x.done} of ${x.target}`).join(', ');
+  return [lost.length ? `<b>Out of reach this week:</b> ${say(lost)}.` : '', behind.length ? `<b>Behind for the days gone so far:</b> ${say(behind)}.` : '']
+    .filter(Boolean).join(' ');
+}
 function futureSelf(off, pick) {
   const v = data.vision;
   return `<section class="block" aria-label="Your future self"><div class="card attn">
-    <p class="kicker attn">The week is slipping · ${off.done} of ~${off.expected} by now</p>
+    <p class="kicker attn">The week is slipping</p>
+    <p class="small" style="margin: 0 0 10px">Days done of this week's target. ${slipping(clock().today)}</p>
     ${v.why ? `<p class="small muted" style="margin: 0 0 6px">You wrote what you're building toward:</p>
     <p class="quote">“${esc(v.why)}”</p>` : `<p style="margin: 0 0 10px">This is where your own words go: why you're doing this. <a href="#me">Write them under Future self</a>, and the coach will show them to you here.</p>`}
     ${pick ? `<p style="margin: 0 0 10px"><b>One move gets the week back in reach:</b> ${esc(Y.lc(pick.first.name))}. Even the small version: ${esc(Y.lc(pick.first.min))}.</p>
@@ -707,13 +722,9 @@ function renderDid(asOf) {
   </section>`;
 }
 
-// ---------- Future self & settings ----------
+// ---------- Future self: your own words, and your projects ----------
 function renderMe() {
-  const v = data.vision, s = data.settings;
-  const days = [1, 2, 3, 4, 5, 6, 0];
-  const dn = (i) => new Date(2026, 10, 29 + i).toLocaleDateString(undefined, { weekday: 'short' }); // 29 Nov 2026 is a Sunday
-  const lib = Y.activities(data);
-  const workouts = lib.filter((a) => a.tags.includes('physical'));
+  const v = data.vision;
   const projs = Y.projects(data);
   const projRow = (p) => `<div class="setting-row proj" data-proj="${p.id}">
     <div class="grow"><b>${esc(p.name)}</b>${p.status === 'done' && p.doneOn ? ` <span class="small muted">done ${fmtDay(p.doneOn, { month: 'short', day: 'numeric' })}</span>` : ''}</div>
@@ -733,14 +744,6 @@ function renderMe() {
     <textarea id="vDay" data-vision="day" rows="10" placeholder="From waking up to going to bed.">${esc(v.day)}</textarea>
   </section>
 
-  <section class="block" aria-labelledby="tth">
-    <h2 class="rule" id="tth">Weekly targets</h2>
-    <p class="sub">Days a week each part of you gets fed. Anything you log counts for every tag it carries, once a day. Lower a target rather than miss it every week.</p>
-    ${Y.TAG_ORDER.map((t) => `<div class="setting-row"><div class="grow"><span class="tag t-${t}">${Y.TAGS[t].label}</span></div>
-      <input type="number" min="0" max="7" data-tagtarget="${t}" value="${s.tagTargets[t]}" aria-label="${Y.TAGS[t].label} days per week"></div>`).join('')}
-    <p class="small muted" style="margin-top: 8px">Treatment keeps its own targets: back &amp; core daily, strength on its rotation days, meds daily.</p>
-  </section>
-
   <section class="block" aria-labelledby="prjh">
     <h2 class="rule" id="prjh">Projects</h2>
     <p class="sub">Skills you need, not ones you love: each with a finish line. Two active at a time, one home and one learning; the rest wait.</p>
@@ -751,6 +754,24 @@ function renderMe() {
       <select name="kind" aria-label="Kind" style="flex: 1; min-width: 110px">${Object.entries(Y.PROJECT_KINDS).map(([k, l]) => `<option value="${k}">${l}</option>`).join('')}</select>
       <button class="btn small" type="submit">Add</button>
     </form>
+  </section>`;
+}
+
+// ---------- Settings: how the app works ----------
+function renderSettings() {
+  const s = data.settings;
+  const days = [1, 2, 3, 4, 5, 6, 0];
+  const dn = (i) => new Date(2026, 10, 29 + i).toLocaleDateString(undefined, { weekday: 'short' }); // 29 Nov 2026 is a Sunday
+  const lib = Y.activities(data);
+  const workouts = lib.filter((a) => a.tags.includes('physical'));
+  return `<section class="block"><h1 class="big">Settings</h1></section>
+
+  <section class="block" aria-labelledby="tth">
+    <h2 class="rule" id="tth">Weekly targets</h2>
+    <p class="sub">Days a week each part of you gets fed. Anything you log counts for every tag it carries, once a day. Lower a target rather than miss it every week.</p>
+    ${Y.TAG_ORDER.map((t) => `<div class="setting-row"><div class="grow"><span class="tag t-${t}">${Y.TAGS[t].label}</span></div>
+      <input type="number" min="0" max="7" data-tagtarget="${t}" value="${s.tagTargets[t]}" aria-label="${Y.TAGS[t].label} days per week"></div>`).join('')}
+    <p class="small muted" style="margin-top: 8px">Treatment keeps its own targets: back &amp; core daily, strength on its rotation days, meds daily.</p>
   </section>
 
   <section class="block" aria-labelledby="libh">
@@ -839,10 +860,10 @@ function render() {
   const view = $('#view');
   // Keep the place you were reading when the page redraws.
   const y = window.scrollY;
-  view.innerHTML = ui.tab === 'week' ? renderWeek() : ui.tab === 'me' ? renderMe() : renderToday();
+  view.innerHTML = ui.tab === 'week' ? renderWeek() : ui.tab === 'me' ? renderMe() : ui.tab === 'settings' ? renderSettings() : renderToday();
   restore();
   window.scrollTo(0, y);
-  if (ui.tab === 'me') { showPushStatus(); showAccount(); }
+  if (ui.tab === 'settings') { showPushStatus(); showAccount(); }
   setStatus();
 }
 
@@ -1037,7 +1058,7 @@ $('#view').addEventListener('change', (e) => {
 
 function route() {
   const h = location.hash.replace('#', '') || 'today';
-  ui.tab = ['week', 'me'].includes(h) ? h : 'today';
+  ui.tab = ['week', 'me', 'settings'].includes(h) ? h : 'today';
   const m = /^day-(\d{4}-\d{2}-\d{2})$/.exec(h);
   ui.day = m && m[1] < clock().today ? m[1] : null;
   if (h === 'meds') ui.essentialsOpen = true;
