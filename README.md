@@ -4,7 +4,8 @@ Daily practices toward the evolved version of yourself. Three layers: daily esse
 (meds, supplements, protein, sleep), anchors (morning light, back & core, the house reset,
 the check-in), and the life: activities you log, each tagged with what it fed (physical,
 mental, emotional, spiritual, joy, nature, capability). The week counts the days each tag
-was fed, against weekly targets, instead of streaks. Projects with a finish line, a direct
+was fed, against weekly targets, instead of streaks. Projects with a finish line, books and podcasts with a learning
+log, a training library (32 exercises, each with how, why and a source), a direct
 coach, and "the Pivot": one concrete next thing at the moment after work when the couch
 pulls hardest.
 
@@ -17,8 +18,8 @@ moss: nature, slate: capability) and a yellow highlighter for attention.
 
 | File | What it is |
 |---|---|
-| `index.html` | The whole app: Today, Week, Future self |
-| `supabase/functions/_shared/you2-core.js` | Anchors, the activity library, tags and weekly targets, projects, the Pivot pick, the coach's lines, the sync merge. Shared by the app and the server |
+| `index.html` | The whole app: Today, Week, Future self, Settings |
+| `supabase/functions/_shared/you2-core.js` | Anchors, the activity library, tags and weekly targets, projects, books & podcasts, the exercise library, the Pivot pick, the coach's lines, the sync merge. Shared by the app and the server |
 | `supabase/functions/you2-notify/` | Notifications: morning, the Pivot, the check-in, meds |
 | `supabase/you2.sql` | Database tables (all `you2_`), row-level security, the schedule |
 | `config.js` | Supabase URL, publishable key, public notification key: all safe to publish |
@@ -57,4 +58,4 @@ deno test supabase/functions
 4. **Publish.** Push to `main` of `michaelmcneil-lab/you2`; GitHub Pages (Settings → Pages →
    Deploy from branch `main`, folder `/`) serves https://michaelmcneil-lab.github.io/you2/.
 5. **iPhone.** Open that address in Safari → Share → Add to Home Screen. Open it from the icon,
-   sign in with your Circle login, then Future self → Turn on notifications → Send a test.
+   sign in with your Circle login, then Settings → Turn on notifications → Send a test.

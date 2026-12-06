@@ -183,6 +183,195 @@ export const DEFAULT_SETTINGS = {
   meds: [], medsTime: '09:00',
 };
 export const PROJECT_KINDS = { home: 'Home', learning: 'Learning' };
+export const BOOK_KINDS = { book: 'Book', podcast: 'Podcast' };
+export const BOOK_STATUS = { reading: 'Reading', next: 'Up next', done: 'Done' };
+
+// ---------- Training: the exercise library ----------
+// Each exercise has a type, a short how-to, a link to a fuller guide (with pictures) and
+// why it matters. Yours to change under Future self, like the activity library.
+export const EXERCISE_TYPES = {
+  core: { label: 'Back & core', short: 'Core' },
+  strength: { label: 'Strength', short: 'Strength' },
+  cardio: { label: 'Cardio', short: 'Cardio' },
+  mobility: { label: 'Stretching & mobility', short: 'Flexibility' },
+};
+export const EXERCISE_TYPE_ORDER = ['core', 'strength', 'cardio', 'mobility'];
+// The morning back & core anchor, in order.
+export const BACK_ROUTINE = ['cat-cow', 'curl-up', 'side-plank-knees', 'bird-dog', 'hip-flexor'];
+// Which exercises each workout offers to tick.
+export const EXERCISES_FOR = { strength: ['strength', 'core'], cardio: ['cardio'], run: ['cardio'], move: ['cardio'], mobility: ['mobility', 'core'], back: ['core', 'mobility'] };
+
+const ACE = 'https://www.acefitness.org/resources/everyone/exercise-library/';
+const BIG3 = 'https://www.acefitness.org/resources/pros/expert-articles/7077/low-back-exercises-stuart-mcgill-s-big-three/';
+const STRETCH_WHY = 'Huberman\'s flexibility episode sums up the research: static holds of about 30 seconds, 2–4 sets, adding up to at least 5 minutes per muscle group per week, spread over about 5 days. Gentle works: holding at 30–40% of the way to discomfort improved range of motion. Warm up a little first.';
+const STRENGTH_WHY = 'Huberman, summing up his series with Dr. Andy Galpin, puts the target for strength at roughly 6–10 hard sets per muscle group per week, split over 2–3 sessions, stopping a rep or two short of failure.';
+
+export const DEFAULT_EXERCISES = [
+  // Back & core: the morning anchor and the end of a strength session.
+  {
+    id: 'bird-dog', name: 'Bird dog', type: 'core', link: ACE + '14/bird-dog/',
+    how: 'On hands and knees, hands under shoulders, knees under hips. Brace lightly, then reach one arm forward and the opposite leg back until both are level with your body. Hold 8–10 seconds, return, switch sides. Your back stays still: no arching, no hips tipping.',
+    why: 'One of Stuart McGill\'s "Big 3" for low-back pain. It trains the back extensors and glutes while the spine stays neutral and still, so you build endurance without loading the spine. McGill favours short holds of about 10 seconds, repeated, over long holds that let form slip.',
+  },
+  {
+    id: 'curl-up', name: 'McGill curl-up', type: 'core', link: BIG3,
+    how: 'Lie on your back, one knee bent and one leg straight, hands under the small of your back to keep its natural curve. Lift your head and shoulders just off the floor as one piece (no chin tuck, no flattening the back). Hold 8–10 seconds. Switch the bent leg halfway through.',
+    why: 'The second of McGill\'s "Big 3". It works the abdominal wall with far less bending of the spine than a sit-up or crunch, which matters when repeated spine flexion is part of what aggravates your back.',
+  },
+  {
+    id: 'side-plank-knees', name: 'Side plank, knees', type: 'core', link: ACE + '100/side-plank-modified/',
+    how: 'On your side, elbow under shoulder, knees bent behind you. Lift your hips until your body is straight from head to knees. Hold 8–10 seconds, lower, repeat; then the other side.',
+    why: 'The third of McGill\'s "Big 3". It trains the muscles along the sides of the trunk (obliques, quadratus lumborum) that hold the spine steady when you carry, twist or stand on one leg. Start on the knees and move to the full version when 10-second holds feel easy.',
+  },
+  {
+    id: 'side-plank', name: 'Side plank, full', type: 'core', link: ACE + '101/side-plank-with-straight-leg/',
+    how: 'As the knee version, but legs straight and feet stacked (or one in front of the other). Hips high, body in one line. Hold 8–10 seconds, repeat, switch sides.',
+    why: 'The progression of the knee side plank: more load on the same stabilising muscles. Keep holds short and repeated rather than long.',
+  },
+  {
+    id: 'dead-bug', name: 'Dead bug', type: 'core', link: ACE + '147/supine-dead-bug/',
+    how: 'On your back, arms pointing at the ceiling, hips and knees bent to 90°. Keep your lower back gently against the floor while you slowly lower one arm and the opposite leg toward the floor, then return. Alternate sides.',
+    why: 'Trains the trunk to stay steady while the arms and legs move, which is what walking, lifting and carrying ask of it. A good partner to the bird dog, from the other side.',
+  },
+  {
+    id: 'glute-bridge', name: 'Glute bridge', type: 'core', link: ACE + '145/glute-bridge-single-leg-progression/',
+    how: 'On your back, knees bent, feet flat and hip-width apart. Squeeze your glutes and lift your hips until your body is straight from shoulders to knees; don\'t arch your lower back. Pause, lower slowly. Progress to one leg.',
+    why: 'Long days of sitting leave the glutes weak and the hip flexors tight, and the lower back picks up the slack. Strong glutes share the load when you bend, lift and climb stairs.',
+  },
+  {
+    id: 'suitcase-carry', name: 'Suitcase carry', type: 'core', link: ACE + '358/suitcase-carry/',
+    how: 'Hold one heavy dumbbell or kettlebell at your side. Stand tall and walk 20–40 metres without leaning toward or away from the weight. Switch hands.',
+    why: 'A loaded carry with the weight on one side: your trunk has to resist being pulled sideways the whole time. McGill uses carries to build the core stiffness that protects the spine in everyday life (shopping bags, laundry baskets).',
+  },
+  // Strength: the strength day (dumbbells and TRX).
+  {
+    id: 'goblet-squat', name: 'Goblet squat', type: 'strength', link: ACE + '362/goblet-squat/',
+    how: 'Hold one dumbbell vertically against your chest. Feet a little wider than hips. Sit down between your heels, chest up, knees tracking over your toes, as deep as you can with a neutral back. Drive back up through the whole foot.',
+    why: 'The friendliest way to load a squat: the weight in front keeps you upright, which spares the lower back. Legs are your largest muscles, and keeping them strong is what lets you get up off the floor and climb stairs at 80. ' + STRENGTH_WHY,
+  },
+  {
+    id: 'split-squat', name: 'Bulgarian split squat', type: 'strength', link: ACE + '366/bulgarian-split-squat/',
+    how: 'Back foot resting on a bench behind you, front foot far enough forward that the knee stays over the foot. Dumbbells at your sides. Lower straight down until the back knee nearly touches the floor, then push up through the front heel.',
+    why: 'One leg at a time: big strength and balance gains with light weights, and imbalances between sides show up and even out. Little load goes through the spine.',
+  },
+  {
+    id: 'reverse-lunge', name: 'Reverse lunge', type: 'strength', link: ACE + '319/reverse-lunge/',
+    how: 'Stand tall, dumbbells at your sides. Step one foot back and lower until both knees are bent about 90°. Push through the front foot to return. Alternate legs.',
+    why: 'An easier-on-the-knees lunge (stepping back rather than forward) that builds single-leg strength and balance for stairs, hills and the garden.',
+  },
+  {
+    id: 'hip-hinge', name: 'Hip hinge (dowel drill)', type: 'strength', link: ACE + '33/hip-hinge/',
+    how: 'Hold a broomstick along your back touching your head, upper back and tailbone. Soft knees. Push your hips back and tip your chest forward, keeping all three contact points, until you feel your hamstrings. Stand back up by driving the hips forward.',
+    why: 'Learning to bend at the hips instead of the lower back is the single most useful movement skill for a sore back: it is how you should pick up anything from the floor. Master it before loading the Romanian deadlift.',
+  },
+  {
+    id: 'rdl', name: 'Romanian deadlift (dumbbells)', type: 'strength', link: ACE + '317/romanian-deadlift/',
+    how: 'Dumbbells in front of your thighs, soft knees. Hinge: push your hips back and slide the weights down your legs, back flat, until you feel a strong hamstring stretch (around mid-shin). Drive the hips forward to stand. The guide shows a barbell; dumbbells work the same way.',
+    why: 'Strengthens the whole back of the body (hamstrings, glutes, back extensors) in the hinge pattern. Done with a flat back and modest weight, a stronger posterior chain is protective for the lower back. Check with your physical therapist before loading it if your back is flaring.',
+  },
+  {
+    id: 'row', name: 'Single-arm dumbbell row', type: 'strength', link: ACE + '126/single-arm-row/',
+    how: 'One hand and knee on a bench, back flat, dumbbell in the other hand. Pull the weight toward your hip, elbow close to your side, squeezing the shoulder blade back. Lower slowly.',
+    why: 'Pulling work balances all the pushing and forward-hunching of desk work and phones, and supports posture and shoulder health. The bench support keeps your spine unloaded.',
+  },
+  {
+    id: 'trx-row', name: 'TRX row', type: 'strength', link: 'https://www.trxtraining.com/blogs/news/trx-inverted-row',
+    how: 'Hold the TRX handles, arms straight, and lean back with your body in a straight line. Pull your chest to the handles, shoulder blades squeezing together, then lower with control. Walk your feet forward to make it harder.',
+    why: 'A row you can scale by changing your angle. It trains the upper back while your trunk holds a plank, so it doubles as core work.',
+  },
+  {
+    id: 'push-up', name: 'Push-up (knees → full)', type: 'strength', link: ACE + '13/bent-knee-push-up/',
+    how: 'Hands a little wider than shoulders. From your knees (or toes), body in one straight line, lower your chest to just above the floor, elbows about 45° from your sides, then press back up. Move to full push-ups when you can do 12–15 clean reps from the knees.',
+    why: 'In a 10-year study of 1,100 active men, those who could do 40+ push-ups had a far lower rate of cardiovascular events than those who could do fewer than 10 (Yang et al., JAMA Network Open, 2019). It is an association, not proof, but push-up capacity is a simple marker of fitness worth tracking.',
+  },
+  {
+    id: 'chest-press', name: 'Dumbbell chest press', type: 'strength', link: ACE + '19/chest-press/',
+    how: 'On your back on a bench (or the floor), a dumbbell in each hand above your chest. Lower until your elbows are just below the bench (or touch the floor), then press back up.',
+    why: 'Pushing strength for the chest, shoulders and triceps, with the back fully supported. A good swap for push-ups when your wrists complain.',
+  },
+  {
+    id: 'step-up', name: 'Step-up', type: 'strength', link: ACE + '28/step-up/',
+    how: 'Facing a sturdy box or step at knee height or lower, put one whole foot on it. Push through that heel to stand up on the box, then step down with control. Do all reps on one leg, then switch. Hold dumbbells to progress.',
+    why: 'Stair-climbing strength, one leg at a time. It translates directly to daily life, hiking and the garden.',
+  },
+  {
+    id: 'farmers-carry', name: "Farmer's carry", type: 'strength', link: ACE + '359/farmer-s-carry/',
+    how: 'A heavy dumbbell in each hand at your sides. Stand tall, shoulders down, and walk 30–40 metres with short, steady steps. Rest, repeat.',
+    why: 'Builds grip, shoulders and trunk in one move. In the PURE study of nearly 140,000 adults in 17 countries, weaker grip strength predicted death from all causes and cardiovascular disease, more strongly than systolic blood pressure did (Leong et al., The Lancet, 2015). Grip is a window on overall strength.',
+  },
+  {
+    id: 'calf-raise', name: 'Calf raise', type: 'strength', link: ACE + '294/calf-raise/',
+    how: 'Stand on the edge of a step, holding a rail for balance. Rise up onto your toes as high as you can, pause, then lower slowly until your heels dip below the step. Progress to one leg.',
+    why: 'Strong calves and ankles absorb the impact of walking and running and help balance, which declines with age unless trained.',
+  },
+  // Cardio: the Peloton, runs and walks.
+  {
+    id: 'zone2', name: 'Zone 2 ride', type: 'cardio', link: 'https://www.hubermanlab.com/wp-content/uploads/2022/11/Neural_Network_Newsletter_Foundational_Fitness_Protocol.pdf',
+    how: '30–60 minutes on the Peloton at a steady effort where you can still talk in full sentences but would rather not. Nose breathing is a good check. Low resistance, steady cadence.',
+    why: 'Huberman\'s Foundational Fitness Protocol puts 150–200 minutes a week of Zone 2 cardio at the base of a training week. It builds the aerobic engine (more and better mitochondria, a stronger heart) that everything else draws on, and it is easy enough to recover from day after day.',
+  },
+  {
+    id: '4x4', name: 'Norwegian 4×4 intervals', type: 'cardio', link: 'https://pubmed.ncbi.nlm.nih.gov/17414804/',
+    how: 'On the Peloton: 10 min easy warm-up, then 4 rounds of 4 minutes hard (about 85–95% of max heart rate: you can only get out a word or two) with 3 minutes easy spinning between. Cool down 5 min. Once a week, when your base is back.',
+    why: 'In Helgerud et al. (2007), 4×4 intervals raised VO2 max clearly more than the same amount of moderate training. VO2 max, your ceiling for using oxygen, is one of the strongest predictors of how long and how well you live. Huberman\'s protocol includes one hard session like this a week.',
+  },
+  {
+    id: 'brisk-walk', name: 'Brisk walk', type: 'cardio', link: 'https://www.nhs.uk/live-well/exercise/running-and-aerobic-exercises/walking-for-health/',
+    how: 'Walk fast enough that you breathe harder and could talk but not sing. 20–30 minutes, outside if you can. The dog counts.',
+    why: 'Brisk walking is real cardio for most people and is gentle on the back: walking is one of the best-supported habits for everyday low-back pain. Outside, it adds daylight and green space too.',
+  },
+  {
+    id: 'meal-walk', name: 'Walk after a meal', type: 'cardio', link: 'https://pubmed.ncbi.nlm.nih.gov/35147898/',
+    how: '10–15 minutes of easy walking within half an hour after eating, especially after dinner.',
+    why: 'A 2022 meta-analysis (Buffey et al., Sports Medicine) found that breaking up sitting with light walking blunted the rise in blood sugar after meals, more than standing did. A short walk after dinner is also a natural break between the day and the evening.',
+  },
+  {
+    id: 'easy-run', name: 'Easy run (Couch to 5K)', type: 'cardio', link: 'https://www.nhs.uk/live-well/exercise/running-and-aerobic-exercises/get-running-with-couch-to-5k/',
+    how: 'Run at a pace where you can hold a conversation; walk breaks are fine. Coming back to running, follow the NHS Couch to 5K plan: 3 runs a week, building from 1-minute run intervals over 9 weeks.',
+    why: 'Running is efficient Zone 2 training and, outdoors, also feeds Nature and Mental. Build slowly: heart and lungs adapt in weeks, but tendons and joints take months.',
+  },
+  // Stretching & mobility: Yoga & mobility days and after workouts.
+  {
+    id: 'cat-cow', name: 'Cat-cow', type: 'mobility', link: ACE + '15/cat-cow/',
+    how: 'On hands and knees. Slowly round your back up toward the ceiling (cat), then let it sag gently as you lift your head and tailbone (cow). Move within a comfortable range, 8–10 slow cycles.',
+    why: 'McGill uses it to start his back routine: gentle, unloaded motion that eases stiffness in the spine without stretching it to end range. It is a warm-up, not a stretch to push.',
+  },
+  {
+    id: 'hip-flexor', name: 'Kneeling hip flexor stretch', type: 'mobility', link: ACE + '142/kneeling-hip-flexor-stretch/',
+    how: 'Kneel on one knee (pad under it), other foot in front. Tuck your pelvis under (squeeze the glute of the kneeling leg), then shift forward slightly until you feel a stretch at the front of the hip. Hold 30 seconds, 2–3 times per side.',
+    why: 'Hours of sitting shorten the hip flexors, which attach to the lumbar spine and pull it into an arch when you stand. Stretching them is one of the most direct ways to ease a desk-worker\'s back. ' + STRETCH_WHY,
+  },
+  {
+    id: 'hamstring', name: 'Supine hamstring stretch', type: 'mobility', link: ACE + '235/supine-hamstrings-stretch/',
+    how: 'On your back, loop a strap or towel around one foot and raise that leg, knee almost straight, until you feel a stretch behind the thigh. Keep the other leg on the floor. Hold 30 seconds, 2–3 times per side.',
+    why: 'Tight hamstrings tilt the pelvis and make every forward bend come from the lower back. Stretching lying down keeps the spine supported, which is why it is safer than toe touches. ' + STRETCH_WHY,
+  },
+  {
+    id: 'figure-4', name: 'Figure-4 / 90-90 hip stretch', type: 'mobility', link: ACE + '148/supine-90-90-hip-rotator-stretch/',
+    how: 'On your back, knees bent. Cross one ankle over the opposite knee, then pull that lower leg toward your chest until you feel a stretch deep in the hip and buttock. Hold 30 seconds, 2–3 times per side.',
+    why: 'Stretches the deep hip rotators (including the piriformis), which tighten with sitting and can refer pain into the buttock and lower back. ' + STRETCH_WHY,
+  },
+  {
+    id: 'open-book', name: 'Thoracic open book', type: 'mobility', link: 'https://www.cuh.nhs.uk/patient-information/thoracic-spine-exercises/',
+    how: 'Lie on your side, knees bent to 90°, arms straight out in front, palms together. Keeping your knees together, sweep the top arm up and over to open your chest to the ceiling, following your hand with your eyes. Pause, return. 8–10 per side.',
+    why: 'When the upper back is stiff, the lower back and neck end up doing its twisting. Restoring rotation through the upper back spares the lumbar spine.',
+  },
+  {
+    id: 'chest-stretch', name: 'Standing chest stretch', type: 'mobility', link: ACE + '209/standing-chest-stretch/',
+    how: 'Stand in a doorway with your forearm on the frame, elbow at shoulder height. Step forward gently until you feel a stretch across the chest. Hold 30 seconds, 2–3 times per side.',
+    why: 'Undoes the rounded-shoulder posture of a day at a desk and on a phone, and pairs with rows to keep the shoulders healthy. ' + STRETCH_WHY,
+  },
+  {
+    id: 'calf-stretch', name: 'Calf stretch', type: 'mobility', link: ACE + '152/standing-dorsi-flexion-calf-stretch/',
+    how: 'Hands on a wall, one foot back, heel down, back knee straight. Lean forward until you feel the stretch in the calf. Hold 30 seconds; then bend the back knee slightly to reach the lower calf. 2–3 times per side.',
+    why: 'Tight calves limit ankle bend, which changes how you squat, walk and run, and can push strain up the chain. Especially useful after runs. ' + STRETCH_WHY,
+  },
+  {
+    id: 'childs-pose', name: "Child's pose", type: 'mobility', link: ACE + '227/childs-pose/',
+    how: 'Kneel, big toes together, knees apart. Sit back toward your heels and walk your hands forward, forehead to the floor. Breathe slowly into your back for 30–60 seconds.',
+    why: 'A gentle, supported rest for the back and hips, and slow breathing in it calms the nervous system. A good way to end a session, or to start the evening.',
+  },
+];
 
 // ---------- Dates (local calendar days as "YYYY-MM-DD"; weeks run Monday to Sunday) ----------
 const pad = (n) => String(n).padStart(2, '0');
@@ -209,6 +398,8 @@ export function normalize(raw) {
   // is stored; the rest comes from the defaults above.
   d.activities = isObj(d.activities) ? d.activities : {};
   d.projects = isObj(d.projects) ? d.projects : {};
+  d.books = isObj(d.books) ? d.books : {};
+  d.exercises = isObj(d.exercises) ? d.exercises : {};
   d.practices = isObj(d.practices) ? d.practices : {}; // version 1's settings, kept for history
   d.days = isObj(d.days) ? d.days : {};
   return d;
@@ -238,6 +429,39 @@ export function projects(doc) {
     .sort((a, b) => (a.created || '').localeCompare(b.created || ''));
 }
 export const activeProjects = (doc) => projects(doc).filter((p) => p.status === 'active');
+
+// Books & podcasts: what you're reading or listening to. Sessions are log entries with a
+// book id, and their notes are what you learned. No page counts: notes, then mark it done.
+export function books(doc) {
+  return Object.entries(doc.books).filter(([, b]) => isObj(b) && b.name && !b.removed)
+    .map(([id, b]) => ({ kind: 'book', status: 'reading', ...b, id }))
+    .sort((a, b) => (a.created || '').localeCompare(b.created || ''));
+}
+export const readingNow = (doc) => books(doc).filter((b) => b.status === 'reading');
+export const bookLabel = (b) => `${BOOK_KINDS[b.kind] || 'Book'}: ${b.name}`;
+// Every session of a book, oldest first, with its day.
+export function bookSessions(doc, id) {
+  return Object.keys(doc.days).sort().flatMap((k) => entries(doc, k).filter((e) => e.book === id).map((e) => ({ ...e, k })));
+}
+
+// The exercise library: defaults plus your changes, and your own.
+export function exercises(doc) {
+  const out = DEFAULT_EXERCISES.map((x, i) => ({ order: i, ...x, ...(doc.exercises[x.id] || {}) }));
+  for (const [id, x] of Object.entries(doc.exercises)) {
+    if (!DEFAULT_EXERCISES.some((d) => d.id === id) && isObj(x) && x.name) out.push({ order: 100, type: 'strength', how: '', why: '', link: '', ...x, id, mine: true });
+  }
+  return out.filter((x) => !x.removed && EXERCISE_TYPES[x.type]).sort((a, b) => a.order - b.order || a.name.localeCompare(b.name));
+}
+export const exerciseById = (doc, id) => exercises(doc).find((x) => x.id === id) || null;
+// The exercises a workout offers to tick: by activity id (or 'back' for the anchor).
+export function exercisesFor(doc, aid) {
+  const types = EXERCISES_FOR[aid];
+  return types ? exercises(doc).filter((x) => types.includes(x.type)) : [];
+}
+// The days you did an exercise (ticked in a log entry), newest first.
+export function exerciseDays(doc, id) {
+  return Object.keys(doc.days).filter((k) => entries(doc, k).some((e) => (e.ex || []).includes(id))).sort().reverse();
+}
 
 // ---------- A day ----------
 export function day(doc, k) { return doc.days[k] || {}; }
@@ -411,6 +635,7 @@ export function pivotPick(doc, today) {
   const options = [
     ...lib.map((a) => ({ kind: 'activity', a: a.id, name: a.name, tags: a.tags, min: a.min, full: a.full, s: score(a.tags) })),
     ...activeProjects(doc).map((p) => ({ kind: 'project', project: p.id, name: p.name, tags: ['capability'], min: '20 minutes on it', full: 'A full session on it', s: score(['capability']) })),
+    ...readingNow(doc).map((b) => ({ kind: 'book', book: b.id, name: bookLabel(b), tags: ['mental'], min: b.kind === 'podcast' ? 'Ten minutes of an episode' : 'Ten pages', full: 'A session with it, and a note on what you learned', s: score(['mental']) })),
   ].filter((o) => o.s > 0).sort((x, y) => y.s - x.s || x.tags.length - y.tags.length);
   let first = options[0] || null;
   if (str && strengthDay && !str.doneToday && str.need > 0) {

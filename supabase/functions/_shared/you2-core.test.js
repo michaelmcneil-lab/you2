@@ -4,6 +4,8 @@ import {
   medsStatus, normalize, weekDays, weekStart, weekTags, treatment, pivotPick, offTrack, merge3, mergeDocs,
   hardStretch, coachLine, addDays, entries, addEntry, removeEntry, updateEntry, weekByTag, essentialsWeek,
   proteinStatus, suppsStatus, activities, activityById, workoutFor, hungryTags, weekForOthers,
+  books, readingNow, bookSessions, bookLabel, exercises, exerciseById, exercisesFor, exerciseDays,
+  DEFAULT_EXERCISES, EXERCISE_TYPES, BACK_ROUTINE,
 } from './you2-core.js';
 
 const WED = '2026-12-02'; // a Wednesday
@@ -185,4 +187,57 @@ Deno.test('things done for someone else are counted on their own', () => {
   assert.equal(o.entries.length, 2); // service is for others by default, old ticks included
   assert.equal(o.days, 2);
   assert.deepEqual(o.entries.map((e) => e.name), ['Purpose & service', 'Helped the neighbor move a couch']);
+});
+
+Deno.test('books and podcasts keep their sessions and what you learned', () => {
+  const doc = normalize({ startDate: '2026-11-01', books: {
+    b1: { name: 'Outlive', kind: 'book', status: 'reading', created: '2026-11-20' },
+    b2: { name: 'Huberman Lab', kind: 'podcast', status: 'next', created: '2026-11-21' },
+    b3: { name: 'Old one', removed: true },
+  } });
+  assert.deepEqual(books(doc).map((b) => b.name), ['Outlive', 'Huberman Lab']);
+  assert.deepEqual(readingNow(doc).map((b) => b.id), ['b1']);
+  assert.equal(bookLabel(books(doc)[1]), 'Podcast: Huberman Lab');
+  addEntry(doc, WED, { book: 'b1', name: 'Book: Outlive', tags: ['mental'], note: 'Zone 2 is the base' });
+  addEntry(doc, MON, { book: 'b1', name: 'Book: Outlive', tags: ['mental'] });
+  const ss = bookSessions(doc, 'b1');
+  assert.deepEqual(ss.map((e) => e.k), [MON, WED]);
+  assert.equal(ss[1].note, 'Zone 2 is the base');
+  assert.equal(tag(doc, WED, 'mental').done, 2);
+});
+
+Deno.test('a book you are reading is a Pivot option for Mental', () => {
+  const doc = normalize({ startDate: '2026-11-01', books: { b1: { name: 'Outlive', status: 'reading' } },
+    activities: Object.fromEntries(['learn', 'meditate', 'nsdr', 'run', 'oud', 'hobby'].map((id) => [id, { removed: true }])),
+    settings: { tagTargets: { physical: 1, mental: 4, emotional: 1, spiritual: 1, joy: 1, nature: 1, capability: 1 } } });
+  for (const t of ['physical', 'emotional', 'spiritual', 'joy', 'nature', 'capability']) addEntry(doc, MON, { name: t, tags: [t] });
+  const p = pivotPick(doc, '2026-12-04');
+  assert.equal(p.first.kind, 'book');
+  assert.equal(p.first.name, 'Book: Outlive');
+});
+
+Deno.test('every exercise has a type, how, why and a link', () => {
+  assert.ok(DEFAULT_EXERCISES.length >= 30);
+  assert.equal(new Set(DEFAULT_EXERCISES.map((x) => x.id)).size, DEFAULT_EXERCISES.length);
+  for (const x of DEFAULT_EXERCISES) {
+    assert.ok(EXERCISE_TYPES[x.type], x.id);
+    assert.ok(x.how.length > 40 && x.why.length > 40, x.id);
+    assert.match(x.link, /^https:\/\//, x.id);
+  }
+  for (const id of BACK_ROUTINE) assert.ok(exerciseById(normalize({}), id), id);
+});
+
+Deno.test('workouts offer their exercises, and ticks are remembered', () => {
+  const doc = normalize({ exercises: { 'bird-dog': { removed: true }, x1: { name: 'Kettlebell swing', type: 'strength' } } });
+  const str = exercisesFor(doc, 'strength');
+  assert.ok(str.every((x) => ['strength', 'core'].includes(x.type)));
+  assert.ok(str.some((x) => x.name === 'Kettlebell swing'));
+  assert.ok(!exercises(doc).some((x) => x.id === 'bird-dog'));
+  assert.ok(exercisesFor(doc, 'cardio').every((x) => x.type === 'cardio'));
+  assert.equal(exercisesFor(doc, 'oud').length, 0);
+  const id = addEntry(doc, MON, { a: 'strength', name: 'Strength', tags: ['physical'] });
+  updateEntry(doc, MON, id, { ex: ['goblet-squat', 'row'] });
+  addEntry(doc, WED, { a: 'strength', name: 'Strength', tags: ['physical'], ex: ['goblet-squat'] });
+  assert.deepEqual(exerciseDays(doc, 'goblet-squat'), [WED, MON]);
+  assert.deepEqual(exerciseDays(doc, 'row'), [MON]);
 });

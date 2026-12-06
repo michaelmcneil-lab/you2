@@ -143,6 +143,19 @@ h1.big { font-size: 30px; font-weight: 600; letter-spacing: -0.02em; line-height
 .forothers li a { flex: 0 0 34px; color: var(--pencil); padding-top: 2px; }
 .proj .inline { flex-wrap: nowrap; }
 .toggle.small { font-size: 14px; min-height: 36px; }
+/* Books & podcasts, Training */
+.exset { display: flex; flex-wrap: wrap; gap: 6px; margin: 4px 0 8px; }
+.exitem { border-bottom: 1px solid var(--rule); }
+.exhead { display: flex; width: 100%; justify-content: space-between; align-items: center; gap: 10px; background: none; border: 0; padding: 10px 0; min-height: 44px; text-align: left; color: inherit; font: inherit; }
+.exhead .plus { font-family: 'IBM Plex Mono', monospace; color: var(--pencil); flex: none; }
+.exbody { font-size: 14.5px; line-height: 1.5; padding: 0 0 12px; }
+.exbody p { margin: 0 0 8px; }
+.exbody .why { padding: 10px 12px; background: var(--faint); border-radius: 4px; margin-bottom: 8px; }
+.exbody textarea, .exbody input[type=text], .exbody input[type=url] { margin-bottom: 8px; }
+.booklog { list-style: none; margin: 4px 0 0; padding: 0; }
+.booklog li { display: flex; gap: 10px; padding: 6px 0; border-bottom: 1px dotted var(--rule); font-size: 15px; line-height: 1.45; }
+.booklog li a { flex: 0 0 56px; color: var(--pencil); padding-top: 2px; }
+.exnames { font-size: 13.5px; color: var(--pencil); margin-top: 2px; }
 
 /* Little boxes: weekly target as checkboxes on paper */
 .boxes { display: inline-flex; gap: 3px; vertical-align: middle; }
@@ -286,7 +299,7 @@ const LS_KEY = 'you2-data';
 const TICK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.6 12.9c1.9 1.6 3.4 3.3 5 5.3 2.9-4.6 6.2-8.7 9.9-12.5"></path></svg>';
 
 let data = Y.normalize({});
-const ui = { tab: 'today', open: new Set(), weekOffset: 0, day: null, editNote: null, editEntry: null, logOpen: false, logPrefill: null, essentialsOpen: false };
+const ui = { tab: 'today', open: new Set(), weekOffset: 0, day: null, editNote: null, editEntry: null, logOpen: false, logPrefill: null, essentialsOpen: false, openBook: null, openEx: null };
 
 // ---------- Time ----------
 // ?now=2026-12-02T17:45 pretends it is that moment (for trying things out).
@@ -318,6 +331,10 @@ function logEntry(k, e) {
   return id;
 }
 
+// The link to a day: Today for today, the day view for an earlier one.
+const dayHref = (k) => k >= clock().today ? '#today' : `#day-${k}`;
+const exNames = (ids) => (ids || []).map((id) => Y.exerciseById(data, id)?.name).filter(Boolean).join(', ');
+
 // ---------- Rendering ----------
 const tagPill = (t) => `<span class="tag t-${t}">${Y.TAGS[t].label}</span>`;
 const tagPills = (tags) => (tags || []).map(tagPill).join('');
@@ -342,13 +359,17 @@ function anchorRow(a, k, extra = '') {
       <div class="name">${esc(a.name)}${a.mins ? ` <span class="meta">${a.mins} min</span>` : ''}${extra}</div>
       <div class="desc">${esc(s === 'min' ? `Small version: ${a.min}` : a.full)}</div>
       ${note}
-      ${open ? `<div class="why">${esc(a.why || '')}${a.min ? `<span class="minline">Small version: ${esc(a.min)}. It counts.</span>` : ''}</div>` : ''}
+      ${open ? `<div class="why">${esc(a.why || '')}${a.min ? `<span class="minline">Small version: ${esc(a.min)}. It counts.</span>` : ''}${a.id === 'back' ? backLinks() : ''}</div>` : ''}
     </div>
     <div class="side">
       <button class="chip ${s === 'min' ? '' : 'ghost'}" data-act="min" aria-pressed="${s === 'min'}">Min</button>
       <button class="iconbtn" data-act="why" aria-expanded="${open}" aria-label="Why ${esc(a.name)} works">?</button>
     </div>
   </div>`;
+}
+function backLinks() {
+  const xs = Y.BACK_ROUTINE.map((id) => Y.exerciseById(data, id)).filter(Boolean);
+  return `<span class="minline">How to do each: ${xs.map((x) => `<a href="#ex-${x.id}">${esc(x.name)}</a>`).join(', ')}.</span>`;
 }
 function noteBox(a, k, s) {
   const note = Y.day(data, k).notes?.[a.id] || '';
@@ -556,7 +577,8 @@ function renderLog(k) {
         <div class="grow">
           <div class="name">${esc(e.name)}${e.min ? ' <span class="meta">small version</span>' : ''}</div>
           ${tagToggles(e.tags, (t) => `data-act="etag" data-tag="${t}"`)}
-          <textarea class="notebox" data-enote="${e.id}" rows="2" aria-label="What you did" placeholder="What did you do? A few words, for Sunday's you.">${esc(e.note || '')}</textarea>
+          ${exPicker(e)}
+          <textarea class="notebox" data-enote="${e.id}" rows="${e.book ? 3 : 2}" aria-label="${e.book ? 'What you learned' : 'What you did'}" placeholder="${e.book ? 'What did you learn? An idea, a quote, something to try.' : "What did you do? A few words, for Sunday's you."}">${esc(e.note || '')}</textarea>
           <div class="inline" style="margin-top: 8px">
             <button class="btn small" data-act="edone">Done</button>
             <label class="toggle small"><input type="checkbox" data-eothers ${e.forOthers ? 'checked' : ''}> For someone else</label>
@@ -570,6 +592,7 @@ function renderLog(k) {
       <div class="grow">
         <div class="name">${esc(e.name)}${e.min ? ' <span class="meta">small version</span>' : ''}</div>
         <div class="tags">${tagPills(e.tags)}${e.forOthers ? '<span class="tag others">for someone else</span>' : ''}</div>
+        ${e.ex?.length ? `<div class="exnames">${esc(exNames(e.ex))}</div>` : ''}
         ${e.note ? `<div class="note">${esc(e.note)}</div>` : ''}
       </div>
       <div class="side"><span class="meta">${e.at ? fmtTime(e.at) : ''}</span><button class="linkbtn" data-act="eedit">${e.note ? 'edit' : 'add note'}</button></div>
@@ -581,6 +604,16 @@ function renderLog(k) {
     ${ui.logOpen ? logForm() : `<button class="btn" data-act="logopen" style="margin-top: 12px">+ Log something</button>`}
   </section>`;
 }
+// A workout's exercises, to tick the ones you did.
+function exPicker(e) {
+  const xs = Y.exercisesFor(data, e.a);
+  if (!xs.length) return '';
+  const on = new Set(e.ex || []);
+  return `<p class="field" style="margin: 8px 0 2px">Exercises you did <a class="small muted" href="#training">what each one is</a></p>
+    ${Y.EXERCISE_TYPE_ORDER.map((t) => { const ts = xs.filter((x) => x.type === t);
+      return ts.length ? `<p class="kicker" style="margin: 8px 0 0">${Y.EXERCISE_TYPES[t].label}</p><div class="exset">${ts.map((x) =>
+        `<button type="button" class="chip ${on.has(x.id) ? '' : 'ghost'}" data-act="eex" data-x="${x.id}" aria-pressed="${on.has(x.id)}">${on.has(x.id) ? '✓ ' : ''}${esc(x.name)}</button>`).join('')}</div>` : ''; }).join('')}`;
+}
 function logForm() {
   const lib = Y.activities(data);
   const projs = Y.projects(data).filter((p) => p.status !== 'done');
@@ -588,7 +621,7 @@ function logForm() {
   return `<form class="card" data-form="log" style="margin-top: 12px" autocomplete="off">
     <label class="field" for="logName">What did you do?</label>
     <input type="text" id="logName" name="name" list="libList" value="${esc(pre.name)}" placeholder="Oud, run outside, call my sister…" required>
-    <datalist id="libList">${[...lib.map((a) => a.name), ...projs.map((p) => 'Project: ' + p.name)]
+    <datalist id="libList">${[...lib.map((a) => a.name), ...projs.map((p) => 'Project: ' + p.name), ...Y.books(data).filter((b) => b.status !== 'done').map(Y.bookLabel)]
       .sort((a, b) => a.localeCompare(b, undefined, { sensitivity: 'base' })).map((n) => `<option value="${esc(n)}">`).join('')}</datalist>
     <p class="field" style="margin: 12px 0 4px">What it fed</p>
     ${tagToggles(pre.tags, (t) => `data-logtag="${t}"`)}
@@ -610,20 +643,30 @@ function matchLog(name) {
   if (a) return { a: a.id, name: a.name, tags: a.tags, forOthers: !!a.forOthers };
   const p = Y.projects(data).find((x) => `project: ${x.name}`.toLowerCase() === n || x.name.toLowerCase() === n);
   if (p) return { project: p.id, name: p.name, tags: ['capability'] };
+  const b = Y.books(data).find((x) => Y.bookLabel(x).toLowerCase() === n || x.name.toLowerCase() === n);
+  if (b) return { book: b.id, name: Y.bookLabel(b), tags: ['mental'] };
   return null;
 }
 
+// What you're building: active projects, and what you're reading or listening to.
 function renderProjects(k) {
   const act = Y.activeProjects(data);
+  const reading = Y.readingNow(data);
   const waiting = Y.projects(data).filter((p) => p.status === 'waiting');
   const sessions = (pid) => Object.keys(data.days).reduce((a, d) => a + Y.entries(data, d).filter((e) => e.project === pid).length, 0);
+  const n = (x) => `${x} session${x === 1 ? '' : 's'}`;
   return `<section class="block" aria-labelledby="prh">
-    <h2 class="rule" id="prh">Active projects <span class="aside">${act.length} of 2</span></h2>
-    ${act.length ? `<div class="rows">${act.map((p) => `<div class="row">
-      <div class="grow"><div class="name">${esc(p.name)} <span class="meta">${Y.PROJECT_KINDS[p.kind] || ''} · ${sessions(p.id)} session${sessions(p.id) === 1 ? '' : 's'}</span></div></div>
+    <h2 class="rule" id="prh">What you're building <span class="aside">${act.length} project${act.length === 1 ? '' : 's'} · ${reading.length} reading</span></h2>
+    ${act.length || reading.length ? `<div class="rows">${act.map((p) => `<div class="row">
+      <div class="grow"><div class="name">${esc(p.name)} <span class="meta">${Y.PROJECT_KINDS[p.kind] || ''} · ${n(sessions(p.id))}</span></div></div>
       <div class="side"><button class="chip" data-act="psession" data-p="${p.id}">+ Session</button></div>
-    </div>`).join('')}</div>` : '<p class="sub" style="margin-top: 8px">No active project. Pick one home project and one thing to learn under Future self → Projects.</p>'}
-    ${waiting.length ? `<p class="small muted" style="margin-top: 6px">Waiting: ${waiting.map((p) => esc(p.name)).join(', ')}</p>` : ''}
+    </div>`).join('')}${reading.map((b) => `<div class="row">
+      <div class="grow"><div class="name">${esc(b.name)} <span class="meta">${Y.BOOK_KINDS[b.kind]} · ${n(Y.bookSessions(data, b.id).length)}</span></div></div>
+      <div class="side"><button class="chip" data-act="bsession" data-b="${b.id}">+ Session</button></div>
+    </div>`).join('')}</div>` : ''}
+    ${!act.length ? '<p class="sub" style="margin-top: 8px">No active project. Pick one home project and one thing to learn under <a href="#me">Future self</a>.</p>' : ''}
+    ${!reading.length ? '<p class="sub" style="margin-top: 8px">Nothing on the go to read or listen to. <a href="#books">Add a book or podcast</a>.</p>' : ''}
+    ${waiting.length ? `<p class="small muted" style="margin-top: 6px">Projects waiting: ${waiting.map((p) => esc(p.name)).join(', ')}</p>` : ''}
   </section>`;
 }
 
@@ -763,6 +806,85 @@ function renderMe() {
     <form class="inline" data-form="newproj" style="margin-top: 12px; flex-wrap: nowrap">
       <input type="text" name="name" placeholder="Patch the bedroom plaster" aria-label="New project" style="flex: 3" required>
       <select name="kind" aria-label="Kind" style="flex: 1; min-width: 110px">${Object.entries(Y.PROJECT_KINDS).map(([k, l]) => `<option value="${k}">${l}</option>`).join('')}</select>
+      <button class="btn small" type="submit">Add</button>
+    </form>
+  </section>
+  ${renderBooks()}
+  ${renderTraining()}`;
+}
+
+// Books & podcasts: the learning log for each is the notes from its sessions.
+function renderBooks() {
+  const list = Y.books(data);
+  const item = (b) => {
+    const ss = Y.bookSessions(data, b.id), notes = ss.filter((e) => e.note), open = ui.openBook === b.id;
+    return `<div class="exitem" data-book="${b.id}">
+      <button class="exhead" data-act="bopen" aria-expanded="${open}">
+        <span><b>${esc(b.name)}</b> <span class="meta">${Y.BOOK_KINDS[b.kind]} · ${ss.length} session${ss.length === 1 ? '' : 's'}${b.status === 'done' && b.doneOn ? ` · finished ${fmtDay(b.doneOn, { month: 'short', day: 'numeric' })}` : ''}</span></span>
+        <span class="plus" aria-hidden="true">${open ? '−' : '+'}</span>
+      </button>
+      ${open ? `<div class="exbody">
+        ${notes.length ? `<p class="kicker">What you learned</p>
+          <ul class="booklog">${notes.map((e) => `<li><a class="mono small" href="${dayHref(e.k)}">${fmtDay(e.k, { month: 'short', day: 'numeric' })}</a><span>${esc(e.note)}</span></li>`).join('')}</ul>`
+          : `<p class="small muted">No notes yet. ${b.status === 'reading' ? 'On Today, tap "+ Session" next to it and write what stuck.' : 'Set it to Reading to log sessions from Today.'}</p>`}
+        <div class="inline" style="margin-top: 10px">
+          ${b.status !== 'done' ? '<button class="btn small" data-act="bdone">Mark done</button>' : ''}
+          <select data-bstatus aria-label="${esc(b.name)}: status" style="width: 120px">${Object.entries(Y.BOOK_STATUS).map(([k, l]) => `<option value="${k}" ${b.status === k ? 'selected' : ''}>${l}</option>`).join('')}</select>
+          <select data-bkind aria-label="${esc(b.name)}: kind" style="width: 110px">${Object.entries(Y.BOOK_KINDS).map(([k, l]) => `<option value="${k}" ${b.kind === k ? 'selected' : ''}>${l}</option>`).join('')}</select>
+          <button class="linkbtn" data-act="bremove">Remove</button>
+        </div>
+      </div>` : ''}
+    </div>`;
+  };
+  return `<section class="block" id="books" aria-labelledby="bkh">
+    <h2 class="rule" id="bkh">Books &amp; podcasts</h2>
+    <p class="sub">What you're reading and listening to. Log a session from Today, write what you learned, and mark it done when you finish. Sessions feed Mental.</p>
+    ${Object.keys(Y.BOOK_STATUS).map((st) => { const xs = list.filter((b) => b.status === st);
+      return xs.length ? `<p class="kicker" style="margin-top: 14px">${Y.BOOK_STATUS[st]}</p>${xs.map(item).join('')}` : ''; }).join('')}
+    <form class="inline" data-form="newbook" style="margin-top: 12px">
+      <input type="text" name="name" placeholder="Title of a book or podcast" aria-label="New book or podcast" style="flex: 1 1 100%" required>
+      <select name="kind" aria-label="Kind" style="flex: 1; min-width: 100px">${Object.entries(Y.BOOK_KINDS).map(([k, l]) => `<option value="${k}">${l}</option>`).join('')}</select>
+      <select name="status" aria-label="Status" style="flex: 1; min-width: 100px">${Object.entries(Y.BOOK_STATUS).filter(([k]) => k !== 'done').map(([k, l]) => `<option value="${k}">${l}</option>`).join('')}</select>
+      <button class="btn small" type="submit">Add</button>
+    </form>
+  </section>`;
+}
+
+// Training: the exercises behind the workouts, each with how and why.
+function renderTraining() {
+  const xs = Y.exercises(data);
+  const last = {}; // exercise id → the last day you ticked it
+  for (const k of Object.keys(data.days).sort()) for (const e of Y.entries(data, k)) for (const id of e.ex || []) last[id] = k;
+  const item = (x) => {
+    const open = ui.openEx === x.id;
+    return `<div class="exitem" data-ex="${x.id}">
+      <button class="exhead" data-act="exopen" aria-expanded="${open}">
+        <span><b>${esc(x.name)}</b>${last[x.id] ? ` <span class="meta">last ${fmtDay(last[x.id], { month: 'short', day: 'numeric' })}</span>` : ''}</span>
+        <span class="plus" aria-hidden="true">${open ? '−' : '+'}</span>
+      </button>
+      ${open ? `<div class="exbody">
+        ${x.mine ? `<label class="field">Name</label><input type="text" data-exf="name" value="${esc(x.name)}">
+          <label class="field">Type</label><select data-exf="type">${Y.EXERCISE_TYPE_ORDER.map((t) => `<option value="${t}" ${x.type === t ? 'selected' : ''}>${Y.EXERCISE_TYPES[t].label}</option>`).join('')}</select>
+          <label class="field" style="margin-top: 8px">How</label><textarea data-exf="how" rows="3" placeholder="How it's done, in a few lines.">${esc(x.how)}</textarea>
+          <label class="field">Why</label><textarea data-exf="why" rows="3" placeholder="Why it's in your training.">${esc(x.why)}</textarea>
+          <label class="field">Link</label><input type="url" data-exf="link" value="${esc(x.link)}" placeholder="https://…">`
+        : `<p><b>How:</b> ${esc(x.how)}</p><div class="why"><b>Why:</b> ${esc(x.why)}</div>`}
+        <div class="inline">
+          ${x.link && /^https?:\/\//.test(x.link) ? `<a href="${esc(x.link)}" target="_blank" rel="noopener">${x.link.includes('pubmed') ? 'The study' : 'Full guide, with pictures'} ↗</a>` : ''}
+          <button class="linkbtn" data-act="exremove">Remove</button>
+        </div>
+      </div>` : ''}
+    </div>`;
+  };
+  const blurb = { core: 'Your morning anchor, and the end of a strength session. Builds strength and endurance in the trunk.', strength: 'Dumbbells and TRX, on strength days.', cardio: 'The Peloton, runs and walks.', mobility: 'Flexibility: Yoga & mobility days, and after workouts.' };
+  return `<section class="block" id="training" aria-labelledby="trh">
+    <h2 class="rule" id="trh">Training</h2>
+    <p class="sub">The exercises behind your workouts. Tap one for how it's done and why it matters. When you log a workout, tick the ones you did. Not medical advice: check new exercises with your physical therapist while your back is the focus.</p>
+    ${Y.EXERCISE_TYPE_ORDER.map((t) => { const ts = xs.filter((x) => x.type === t);
+      return `<p class="kicker" style="margin-top: 18px">${Y.EXERCISE_TYPES[t].label} · ${ts.length}</p><p class="small muted" style="margin: 0 0 2px">${blurb[t]}</p>${ts.map(item).join('')}`; }).join('')}
+    <form class="inline" data-form="newex" style="margin-top: 12px; flex-wrap: nowrap">
+      <input type="text" name="name" placeholder="Kettlebell swing" aria-label="New exercise" style="flex: 3" required>
+      <select name="type" aria-label="Type" style="flex: 1; min-width: 110px">${Y.EXERCISE_TYPE_ORDER.map((t) => `<option value="${t}" ${t === 'strength' ? 'selected' : ''}>${Y.EXERCISE_TYPES[t].short}</option>`).join('')}</select>
       <button class="btn small" type="submit">Add</button>
     </form>
   </section>`;
@@ -911,6 +1033,8 @@ $('#view').addEventListener('click', (e) => {
   const eid = b.closest('[data-entry]')?.dataset.entry;
   const lid = b.closest('[data-lib]')?.dataset.lib;
   const pid = b.closest('[data-proj]')?.dataset.proj;
+  const bid = b.closest('[data-book]')?.dataset.book;
+  const xid = b.closest('[data-ex]')?.dataset.ex;
   switch (b.dataset.act) {
     case 'full': setAnchor(today, id, Y.anchorStatus(data, today, id) === 'full' ? null : 'full'); break;
     case 'min': setAnchor(today, id, 'min'); break;
@@ -932,12 +1056,38 @@ $('#view').addEventListener('click', (e) => {
       document.querySelector('#did')?.scrollIntoView({ block: 'start' });
       break;
     }
+    case 'bsession': {
+      const bk = Y.books(data).find((x) => x.id === b.dataset.b);
+      logEntry(today, { book: bk.id, name: Y.bookLabel(bk), tags: ['mental'] });
+      render(); toast('Session logged. What did you learn?');
+      document.querySelector('#did')?.scrollIntoView({ block: 'start' });
+      document.querySelector(`[data-enote="${ui.editEntry}"]`)?.focus({ preventScroll: true });
+      break;
+    }
+    case 'bopen': ui.openBook = ui.openBook === bid ? null : bid; render(); break;
+    case 'bdone': {
+      Object.assign(data.books[bid], { status: 'done', doneOn: clock().today });
+      const ss = Y.bookSessions(data, bid);
+      save(); render(); toast(`Finished. ${ss.length} session${ss.length === 1 ? '' : 's'}, ${ss.filter((e) => e.note).length} with notes.`);
+      break;
+    }
+    case 'bremove': data.books[bid].removed = true; ui.openBook = null; save(); render(); toast('Removed. Past sessions keep their notes.'); break;
+    case 'exopen': ui.openEx = ui.openEx === xid ? null : xid; render(); break;
+    case 'exremove': (data.exercises[xid] ||= {}).removed = true; ui.openEx = null; save(); render(); toast('Removed from your training. Past workouts keep it.'); break;
+    case 'eex': {
+      const e0 = Y.entries(data, today).find((x) => x.id === eid);
+      const x = b.dataset.x, cur = e0.ex || [];
+      const ex = cur.includes(x) ? cur.filter((y) => y !== x) : [...cur, x];
+      ui.editEntry = Y.updateEntry(data, today, eid, { ex: ex.length ? ex : undefined });
+      save(); render();
+      break;
+    }
     case 'pv-min': case 'pv-full': {
       const pick = Y.pivotPick(data, today);
       const o = pick?.[b.dataset.opt];
       if (!o) break;
       const d = dayRec(today);
-      const nid = logEntry(today, { a: o.a, project: o.project, name: o.name, tags: [...o.tags], min: b.dataset.act === 'pv-min', forOthers: !!(o.a && Y.activityById(data, o.a)?.forOthers) });
+      const nid = logEntry(today, { a: o.a, project: o.project, book: o.book, name: o.name, tags: [...o.tags], min: b.dataset.act === 'pv-min', forOthers: !!(o.a && Y.activityById(data, o.a)?.forOthers) });
       delete d.pivot;
       if (!b.dataset.bonus) d.pivotDone = nid;
       save(); render();
@@ -1022,7 +1172,7 @@ $('#view').addEventListener('submit', (e) => {
       data.activities[aid] = { name, tags, ...(f.others.checked ? { forOthers: true } : {}), created: clock().today };
       m = { a: aid, name };
     }
-    const id = logEntry(logDay(), { a: m?.a, project: m?.project, name: m?.name || name, tags, note: f.note.value.trim(), min: f.min.checked, forOthers: f.others.checked });
+    const id = logEntry(logDay(), { a: m?.a, project: m?.project, book: m?.book, name: m?.name || name, tags, note: f.note.value.trim(), min: f.min.checked, forOthers: f.others.checked });
     ui.logOpen = false; ui.logPrefill = null; ui.editEntry = f.note.value.trim() ? null : id;
     f.reset();
     save(); render(); toast('Logged.');
@@ -1033,6 +1183,17 @@ $('#view').addEventListener('submit', (e) => {
     data.projects[pid] = { name, kind: f.kind.value, status: 'waiting', created: new Date().toISOString() };
     if (!Y.activeProjects(data).some((p) => p.kind === f.kind.value)) setProjectStatus(pid, 'active');
     save(); render();
+  } else if (kind === 'newbook') {
+    const name = f.name.value.trim();
+    if (!name) return;
+    data.books[Y.newId()] = { name, kind: f.kind.value, status: f.status.value, created: new Date().toISOString() };
+    save(); render(); toast(f.status.value === 'reading' ? 'Added. Log sessions from Today.' : 'Added to up next.');
+  } else if (kind === 'newex') {
+    const name = f.name.value.trim();
+    if (!name) return;
+    const xid = Y.newId();
+    data.exercises[xid] = { name, type: f.type.value, created: clock().today };
+    ui.openEx = xid; save(); render(); toast('Added. Write how it\'s done and why, while you remember.');
   } else if (kind === 'newact') {
     const name = f.name.value.trim();
     if (!name) return;
@@ -1064,6 +1225,17 @@ $('#view').addEventListener('change', (e) => {
   else if (t.hasAttribute('data-libname')) { const v = t.value.trim(); if (v) { libPatch(t.closest('[data-lib]').dataset.lib).name = v; save(); } }
   else if (t.hasAttribute('data-pstatus')) { setProjectStatus(pid, t.value); save(); render(); }
   else if (t.hasAttribute('data-pkind')) { data.projects[pid].kind = t.value; save(); render(); }
+  else if (t.hasAttribute('data-bstatus')) {
+    const bk = data.books[t.closest('[data-book]').dataset.book];
+    bk.status = t.value; if (t.value === 'done') bk.doneOn = clock().today; else delete bk.doneOn;
+    save(); render();
+  }
+  else if (t.hasAttribute('data-bkind')) { data.books[t.closest('[data-book]').dataset.book].kind = t.value; save(); render(); }
+  else if (t.dataset.exf) {
+    const x = data.exercises[t.closest('[data-ex]').dataset.ex], f = t.dataset.exf, v = t.value.trim();
+    if (f === 'name' && !v) return;
+    x[f] = v; save(); if (f === 'type') render();
+  }
   else if (t.dataset.tagtarget) { data.settings.tagTargets[t.dataset.tagtarget] = Math.min(7, Math.max(0, Math.round(Number(t.value)) || 0)); save(); }
   else if (t.dataset.vision) { data.vision[t.dataset.vision] = t.value.trim(); save(); }
   else if (t.dataset.set) {
@@ -1078,13 +1250,16 @@ $('#view').addEventListener('change', (e) => {
 
 function route() {
   const h = location.hash.replace('#', '') || 'today';
-  ui.tab = ['week', 'me', 'settings'].includes(h) ? h : 'today';
+  const ex = /^ex-(.+)$/.exec(h);
+  if (ex) ui.openEx = ex[1];
+  ui.tab = ['week', 'me', 'settings'].includes(h) ? h : ['books', 'training'].includes(h) || ex ? 'me' : 'today';
   const m = /^day-(\d{4}-\d{2}-\d{2})$/.exec(h);
   ui.day = m && m[1] < clock().today ? m[1] : null;
   if (h === 'meds') ui.essentialsOpen = true;
   render();
   // A notification opens a section: jump there once the fonts have settled the layout.
-  if (['pivot', 'checkin', 'morning', 'meds', 'essentials', 'did'].includes(h)) document.fonts.ready.then(() => document.getElementById(h)?.scrollIntoView({ block: 'start' }));
+  if (['pivot', 'checkin', 'morning', 'meds', 'essentials', 'did', 'books', 'training'].includes(h)) document.fonts.ready.then(() => document.getElementById(h)?.scrollIntoView({ block: 'start' }));
+  else if (ex) document.fonts.ready.then(() => document.querySelector(`[data-ex="${CSS.escape(ex[1])}"]`)?.scrollIntoView({ block: 'start' }));
   else window.scrollTo(0, 0);
 }
 window.addEventListener('hashchange', route);
