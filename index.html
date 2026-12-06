@@ -137,6 +137,10 @@ h1.big { font-size: 30px; font-weight: 600; letter-spacing: -0.02em; line-height
 .tagbar .mono { text-align: right; }
 .grid tr.tagrow .cell.full { background: var(--tc); }
 .libitem { padding: 10px 0; border-bottom: 1px solid var(--rule); }
+.tag.others { border: 1px dashed var(--ink); color: var(--ink); font-weight: 400; }
+.forothers { list-style: none; margin: 8px 0 0; padding: 0; }
+.forothers li { display: flex; gap: 10px; padding: 6px 0; border-bottom: 1px dotted var(--rule); font-size: 15px; line-height: 1.45; }
+.forothers li a { flex: 0 0 34px; color: var(--pencil); padding-top: 2px; }
 .proj .inline { flex-wrap: nowrap; }
 .toggle.small { font-size: 14px; min-height: 36px; }
 
@@ -387,7 +391,6 @@ function renderToday() {
   html += hm < '12:00' ? morning + pivot : pivot + morning;
   html += renderLog(today);
   html += renderProjects(today);
-  html += renderEvening(today);
   html += renderCheckin(today, hm);
   return html;
 }
@@ -408,7 +411,6 @@ function renderPastDay(k) {
   ${renderEssentials(k, '23:59', true)}
   ${renderMorning(k, true)}
   ${renderLog(k)}
-  ${renderEvening(k)}
   ${renderCheckin(k, '23:59')}`;
 }
 
@@ -468,6 +470,8 @@ function renderMorning(k, past = false) {
       const done = Y.didActivity(data, k, a.id);
       return `<button class="chip ${done ? '' : 'ghost'}" data-act="quick" data-a="${a.id}" aria-pressed="${done}">${done ? '✓ ' : '+ '}${esc(a.name)}</button>`;
     }).join('')}</div>
+    <p class="kicker" style="margin-top: 16px">Then, 6:00–6:30</p>
+    <div class="rows">${anchorRow(Y.anchorById('house'), k)}</div>
   </section>`;
 }
 
@@ -555,6 +559,7 @@ function renderLog(k) {
           <textarea class="notebox" data-enote="${e.id}" rows="2" aria-label="What you did" placeholder="What did you do? A few words, for Sunday's you.">${esc(e.note || '')}</textarea>
           <div class="inline" style="margin-top: 8px">
             <button class="btn small" data-act="edone">Done</button>
+            <label class="toggle small"><input type="checkbox" data-eothers ${e.forOthers ? 'checked' : ''}> For someone else</label>
             <label class="toggle small"><input type="checkbox" data-emin ${e.min ? 'checked' : ''}> Small version</label>
             <button class="linkbtn" data-act="eremove">Remove</button>
           </div>
@@ -564,7 +569,7 @@ function renderLog(k) {
     return `<div class="row entry" data-entry="${e.id}">
       <div class="grow">
         <div class="name">${esc(e.name)}${e.min ? ' <span class="meta">small version</span>' : ''}</div>
-        <div class="tags">${tagPills(e.tags)}</div>
+        <div class="tags">${tagPills(e.tags)}${e.forOthers ? '<span class="tag others">for someone else</span>' : ''}</div>
         ${e.note ? `<div class="note">${esc(e.note)}</div>` : ''}
       </div>
       <div class="side"><span class="meta">${e.at ? fmtTime(e.at) : ''}</span><button class="linkbtn" data-act="eedit">${e.note ? 'edit' : 'add note'}</button></div>
@@ -590,6 +595,7 @@ function logForm() {
     <label class="field" for="logNote" style="margin-top: 12px">Note</label>
     <textarea id="logNote" name="note" rows="2" placeholder="A few words, for Sunday's you.">${esc(pre.note)}</textarea>
     <div class="inline" style="margin-top: 8px">
+      <label class="toggle small"><input type="checkbox" name="others" ${pre.others ? 'checked' : ''}> For someone else</label>
       <label class="toggle small"><input type="checkbox" name="min" ${pre.min ? 'checked' : ''}> Small version</label>
       <label class="toggle small" id="saveLibWrap" ${matchLog(pre.name) || !pre.name.trim() ? 'hidden' : ''}><input type="checkbox" name="savelib" ${pre.savelib ? 'checked' : ''}> Add to my library</label>
     </div>
@@ -601,7 +607,7 @@ function logForm() {
 function matchLog(name) {
   const n = name.trim().toLowerCase();
   const a = Y.activities(data).find((x) => x.name.toLowerCase() === n);
-  if (a) return { a: a.id, name: a.name, tags: a.tags };
+  if (a) return { a: a.id, name: a.name, tags: a.tags, forOthers: !!a.forOthers };
   const p = Y.projects(data).find((x) => `project: ${x.name}`.toLowerCase() === n || x.name.toLowerCase() === n);
   if (p) return { project: p.id, name: p.name, tags: ['capability'] };
   return null;
@@ -618,14 +624,6 @@ function renderProjects(k) {
       <div class="side"><button class="chip" data-act="psession" data-p="${p.id}">+ Session</button></div>
     </div>`).join('')}</div>` : '<p class="sub" style="margin-top: 8px">No active project. Pick one home project and one thing to learn under Future self → Projects.</p>'}
     ${waiting.length ? `<p class="small muted" style="margin-top: 6px">Waiting: ${waiting.map((p) => esc(p.name)).join(', ')}</p>` : ''}
-  </section>`;
-}
-
-function renderEvening(k) {
-  const house = Y.anchorById('house');
-  return `<section class="block" aria-labelledby="evh">
-    <h2 class="rule" id="evh">Evening anchor</h2>
-    <div class="rows">${anchorRow(house, k)}</div>
   </section>`;
 }
 
@@ -703,8 +701,21 @@ function renderWeek() {
     ${[['mood', 'Mood'], ['energy', 'Energy'], ['back', 'Back pain']].map(([key, label]) => `<tr><td class="pname">${label}</td>${days.map((k) => `<td class="mono small">${Y.day(data, k).checkin?.[key] ?? '<span class="muted">·</span>'}</td>`).join('')}<td></td></tr>`).join('')}
   </tbody></table>
   <p class="small muted" style="margin-top: 12px"><span class="cell full"></span> done &nbsp; <span class="cell min"></span> small version (counts). Meds sit under Treatment. Tap a day's letter to change what you logged that day.</p>`;
+  html += renderForOthers(asOf);
   html += renderDid(asOf);
   return html;
+}
+
+// What you did for someone else: the record that answers "I'm not doing enough for others".
+function renderForOthers(asOf) {
+  const o = Y.weekForOthers(data, asOf);
+  const { today } = clock();
+  return `<section class="block" aria-labelledby="foh" style="margin-top: 28px">
+    <h2 class="rule" id="foh">For someone else <span class="aside">${o.entries.length ? `${o.entries.length} thing${o.entries.length === 1 ? '' : 's'} on ${o.days} day${o.days === 1 ? '' : 's'}` : ''}</span></h2>
+    ${o.entries.length ? `<ul class="forothers">${o.entries.map((e) => `<li><a class="mono small" href="${e.k === today ? '#today' : `#day-${e.k}`}">${fmtDay(e.k, { weekday: 'short' })}</a>
+      <span>${esc(e.name)}${e.note ? `: ${esc(e.note)}` : ''} ${tagPills(e.tags)}</span></li>`).join('')}</ul>`
+    : '<p class="sub">When you log something you did for someone else, tick "For someone else". It collects here, so the week shows what you gave.</p>'}
+  </section>`;
 }
 
 // The week in your own words, grouped by what it fed.
@@ -783,6 +794,7 @@ function renderSettings() {
         <button class="linkbtn" data-act="libremove">Remove</button>
       </div>
       ${tagToggles(a.tags, (t) => `data-act="libtag" data-tag="${t}"`)}
+      <label class="toggle small"><input type="checkbox" data-libothers ${a.forOthers ? 'checked' : ''}> Usually for someone else</label>
     </div>`).join('')}
     <form class="inline" data-form="newact" style="margin-top: 12px; flex-wrap: nowrap">
       <input type="text" name="name" placeholder="Pottery" aria-label="New activity" style="flex: 3" required>
@@ -840,7 +852,7 @@ function renderSettings() {
 // once-a-minute refresh, another tap): the open log form, any unsaved text, and focus.
 function keepDrafts() {
   const f = $('form[data-form="log"]');
-  if (f) ui.logPrefill = { name: f.name.value, note: f.note.value, min: f.min.checked, savelib: f.savelib.checked,
+  if (f) ui.logPrefill = { name: f.name.value, note: f.note.value, min: f.min.checked, others: f.others.checked, savelib: f.savelib.checked,
     tags: [...f.querySelectorAll('[data-logtag][aria-pressed="true"]')].map((b) => b.dataset.logtag) };
   const key = (el) => el.id ? `#${el.id}` : el.dataset.enote ? `[data-enote="${el.dataset.enote}"]` : el.dataset.note ? `[data-note="${el.dataset.note}"]` : null;
   const typed = [...document.querySelectorAll('#view textarea, #view input[type=text]')]
@@ -909,7 +921,7 @@ $('#view').addEventListener('click', (e) => {
       const a = Y.activityById(data, b.dataset.a);
       const mine = Y.entries(data, today).find((x) => x.a === a.id);
       if (mine) { ui.editEntry = mine.id; render(); break; }
-      logEntry(today, { a: a.id, name: a.name, tags: [...a.tags] });
+      logEntry(today, { a: a.id, name: a.name, tags: [...a.tags], forOthers: !!a.forOthers });
       render(); toast(`${a.name} logged. Add a note below if you like.`);
       break;
     }
@@ -925,7 +937,7 @@ $('#view').addEventListener('click', (e) => {
       const o = pick?.[b.dataset.opt];
       if (!o) break;
       const d = dayRec(today);
-      const nid = logEntry(today, { a: o.a, project: o.project, name: o.name, tags: [...o.tags], min: b.dataset.act === 'pv-min' });
+      const nid = logEntry(today, { a: o.a, project: o.project, name: o.name, tags: [...o.tags], min: b.dataset.act === 'pv-min', forOthers: !!(o.a && Y.activityById(data, o.a)?.forOthers) });
       delete d.pivot;
       if (!b.dataset.bonus) d.pivotDone = nid;
       save(); render();
@@ -984,7 +996,10 @@ $('#view').addEventListener('input', (e) => {
   if (e.target.id !== 'logName') return;
   const m = matchLog(e.target.value);
   $('#saveLibWrap').hidden = !!m || !e.target.value.trim();
-  if (m) document.querySelectorAll('[data-logtag]').forEach((b) => b.setAttribute('aria-pressed', m.tags.includes(b.dataset.logtag)));
+  if (m) {
+    document.querySelectorAll('[data-logtag]').forEach((b) => b.setAttribute('aria-pressed', m.tags.includes(b.dataset.logtag)));
+    e.target.form.others.checked = !!m.forOthers;
+  }
 });
 $('#view').addEventListener('submit', (e) => {
   const f = e.target.closest('form[data-form]');
@@ -1004,10 +1019,10 @@ $('#view').addEventListener('submit', (e) => {
     let m = matchLog(name);
     if (!m && f.savelib.checked) {
       const aid = Y.newId();
-      data.activities[aid] = { name, tags, created: clock().today };
+      data.activities[aid] = { name, tags, ...(f.others.checked ? { forOthers: true } : {}), created: clock().today };
       m = { a: aid, name };
     }
-    const id = logEntry(logDay(), { a: m?.a, project: m?.project, name: m?.name || name, tags, note: f.note.value.trim(), min: f.min.checked });
+    const id = logEntry(logDay(), { a: m?.a, project: m?.project, name: m?.name || name, tags, note: f.note.value.trim(), min: f.min.checked, forOthers: f.others.checked });
     ui.logOpen = false; ui.logPrefill = null; ui.editEntry = f.note.value.trim() ? null : id;
     f.reset();
     save(); render(); toast('Logged.');
@@ -1037,6 +1052,11 @@ $('#view').addEventListener('change', (e) => {
     ui.editNote = null; save(); render();
   }
   else if (t.dataset.enote) { ui.editEntry = Y.updateEntry(data, today, t.dataset.enote, { note: t.value.trim() }); save(); }
+  else if (t.hasAttribute('data-eothers')) {
+    const eid = t.closest('[data-entry]').dataset.entry;
+    ui.editEntry = Y.updateEntry(data, today, eid, { forOthers: t.checked }); save(); render();
+  }
+  else if (t.hasAttribute('data-libothers')) { libPatch(t.closest('[data-lib]').dataset.lib).forOthers = t.checked; save(); }
   else if (t.hasAttribute('data-emin')) {
     const eid = t.closest('[data-entry]').dataset.entry;
     ui.editEntry = Y.updateEntry(data, today, eid, { min: t.checked }); save(); render();

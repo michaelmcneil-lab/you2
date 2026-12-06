@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {
   medsStatus, normalize, weekDays, weekStart, weekTags, treatment, pivotPick, offTrack, merge3, mergeDocs,
   hardStretch, coachLine, addDays, entries, addEntry, removeEntry, updateEntry, weekByTag, essentialsWeek,
-  proteinStatus, suppsStatus, activities, activityById, workoutFor, hungryTags,
+  proteinStatus, suppsStatus, activities, activityById, workoutFor, hungryTags, weekForOthers,
 } from './you2-core.js';
 
 const WED = '2026-12-02'; // a Wednesday
@@ -175,4 +175,14 @@ Deno.test('the week lists what you did by tag, in your words', () => {
   assert.equal(w.find((x) => x.tag === 'nature').entries[0].note, 'Frost on the trail');
   assert.equal(w.find((x) => x.tag === 'spiritual').entries[0].note, "Paperwork for Mom's insurance");
   assert.equal(weekByTag(doc, '2026-11-29').length, 0); // last week had nothing
+});
+
+Deno.test('things done for someone else are counted on their own', () => {
+  const doc = normalize({ startDate: '2026-11-01', days: { [MON]: { done: { service: 'full' }, notes: { service: 'Paperwork for Mom' } } } });
+  addEntry(doc, WED, { name: 'Helped the neighbor move a couch', tags: ['physical', 'emotional'], forOthers: true });
+  addEntry(doc, WED, { a: 'oud', name: 'Oud', tags: ['joy', 'mental'] });
+  const o = weekForOthers(doc, WED);
+  assert.equal(o.entries.length, 2); // service is for others by default, old ticks included
+  assert.equal(o.days, 2);
+  assert.deepEqual(o.entries.map((e) => e.name), ['Purpose & service', 'Helped the neighbor move a couch']);
 });

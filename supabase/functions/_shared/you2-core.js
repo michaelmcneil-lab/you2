@@ -106,7 +106,7 @@ export const DEFAULT_ACTIVITIES = [
     why: 'The quality of your relationships is the strongest predictor of long-term happiness and health found in the 80-year Harvard Study of Adult Development. Connection takes effort when you are depleted, and that is when it helps most.',
   },
   {
-    id: 'service', name: 'Purpose & service', tags: ['spiritual', 'emotional'], mins: 60,
+    id: 'service', name: 'Purpose & service', tags: ['spiritual', 'emotional'], mins: 60, forOthers: true,
     full: 'Something for someone else or a cause you care about', min: 'One deliberate act of kindness',
     why: 'Doing things for others is one of the most reliable ways to lift your own mood and sense of meaning, and it gets attention off yourself and onto something larger.',
   },
@@ -268,7 +268,7 @@ export function entries(doc, k) {
     if (!v || anchorById(aid)) continue;
     const a = activityById(doc, aid);
     if (!a) continue;
-    out.push({ id: LEGACY + aid, a: aid, name: a.name, tags: [...a.tags], note: d.notes?.[aid] || '', min: v === 'min', at: '', legacy: true });
+    out.push({ id: LEGACY + aid, a: aid, name: a.name, tags: [...a.tags], note: d.notes?.[aid] || '', min: v === 'min', forOthers: !!a.forOthers, at: '', legacy: true });
   }
   return out.sort((x, y) => (x.at || '').localeCompare(y.at || ''));
 }
@@ -359,6 +359,14 @@ export function essentialsWeek(doc, today) {
 
 // The week's record in your own words: every entry, grouped by tag (an entry with two tags
 // shows under both).
+// What you did for someone else this week: every entry marked for others, and on how many days.
+// Doing things for others is easy to forget by Sunday; this is the record.
+export function weekForOthers(doc, today) {
+  const { counted } = weekFrame(doc, today);
+  const list = counted.filter((k) => k <= today).flatMap((k) => entries(doc, k).filter((e) => e.forOthers).map((e) => ({ ...e, k })));
+  return { entries: list, days: new Set(list.map((e) => e.k)).size };
+}
+
 export function weekByTag(doc, today) {
   const { counted } = weekFrame(doc, today);
   const all = counted.filter((k) => k <= today).flatMap((k) => entries(doc, k).map((e) => ({ ...e, k })));
