@@ -198,6 +198,8 @@ h1.big { font-size: 30px; font-weight: 600; letter-spacing: -0.02em; line-height
 .scale { display: flex; gap: 6px; margin: 6px 0 14px; }
 .scale button { flex: 1; min-height: 44px; border: 1px solid var(--ink); border-radius: 6px; background: transparent; font-family: 'IBM Plex Mono', monospace; font-size: 15px; }
 .scale button[aria-pressed="true"] { background: var(--ink); color: var(--sheet); }
+.scalenote { margin: -6px 0 14px; }
+.notemark { color: var(--pencil); margin-left: 1px; }
 .scale-label { display: flex; justify-content: space-between; font-size: 13px; }
 .scale-label .ends { color: var(--pencil); font-family: 'IBM Plex Mono', monospace; font-size: 11.5px; }
 label.field { display: block; font-size: 13px; font-weight: 600; margin: 0 0 4px; }
@@ -461,7 +463,7 @@ function renderEssentials(k, hm, past = false) {
     <div class="checks">${supps.map((x) => `<label class="check"><input type="checkbox" data-supp="${esc(x)}" ${d.supps?.[x] ? 'checked' : ''}> ${esc(x)}</label>`).join('')}</div>
     <div class="inline" style="justify-content: space-between; margin-top: 14px"><span class="kicker" style="margin: 0">Protein · vegan</span><span class="mono small">${total} / ${target} g</span></div>
     <div class="bar" role="progressbar" aria-label="Protein" aria-valuemin="0" aria-valuemax="${target}" aria-valuenow="${total}"><span style="width: ${pct}%"></span></div>
-    <div class="foods">${Y.PROTEIN_FOODS.map((f, i) => `<button class="chip" data-act="food" data-i="${i}">${esc(f.name)} <span class="mono muted">+${f.g}</span></button>`).join('')}</div>
+    <div class="foods">${(s.proteinFoods || []).map((f, i) => `<button class="chip" data-act="food" data-i="${i}">${esc(f.name)} <span class="mono muted">+${f.g}</span></button>`).join('')}</div>
     <form class="inline" data-form="protein" style="flex-wrap: nowrap">
       <input type="text" name="name" placeholder="Something else" aria-label="Food" style="flex: 2">
       <input type="number" name="g" placeholder="g" aria-label="Grams of protein" min="1" max="150" style="flex: 1; min-width: 70px">
@@ -617,7 +619,7 @@ function exPicker(e) {
 function logForm() {
   const lib = Y.activities(data);
   const projs = Y.projects(data).filter((p) => p.status !== 'done');
-  const pre = { name: '', tags: [], note: '', min: false, savelib: true, ...(ui.logPrefill || {}) };
+  const pre = { name: '', tags: [], note: '', min: false, savelib: false, ...(ui.logPrefill || {}) };
   return `<form class="card" data-form="log" style="margin-top: 12px" autocomplete="off">
     <label class="field" for="logName">What did you do?</label>
     <input type="text" id="logName" name="name" list="libList" value="${esc(pre.name)}" placeholder="Oud, run outside, call my sister…" required>
@@ -670,11 +672,20 @@ function renderProjects(k) {
   </section>`;
 }
 
-function scale(name, val, from, to, lo, hi, label) {
+// A 1–5 scale. Once you pick a number, a note box opens for the nuance (high this
+// morning, low after the meeting).
+const SCALE_NOTE = {
+  mood: 'How it moved through the day: high this morning, low after the 2:00 meeting…',
+  energy: 'When it dipped or picked up, and what might explain it…',
+  back: 'Where, when it flared, what eased it…',
+};
+function scale(name, val, from, to, lo, hi, label, note = '') {
   let b = '';
   for (let i = from; i <= to; i++) b += `<button type="button" data-scale="${name}" data-v="${i}" aria-pressed="${val === i}">${i}</button>`;
+  const id = `ci-${name}-note`;
   return `<div class="scale-label"><b>${label}</b><span class="ends">${lo} → ${hi}</span></div>
-    <div class="scale" role="group" aria-label="${label}">${b}</div>`;
+    <div class="scale" role="group" aria-label="${label}">${b}</div>
+    ${val != null || note ? `<textarea class="scalenote" id="${id}" data-ci="${name}Note" rows="2" aria-label="${label}: notes" placeholder="${SCALE_NOTE[name] || 'A few words'}">${esc(note)}</textarea>` : ''}`;
 }
 function renderCheckin(k, hm) {
   const c = Y.day(data, k).checkin || {};
@@ -682,9 +693,9 @@ function renderCheckin(k, hm) {
   return `<section class="block" id="checkin" aria-labelledby="ch">
     <h2 class="rule" id="ch">Check-in <span class="aside">${fmtTime(s.checkinTime)} · 60 seconds</span></h2>
     ${hm < '15:00' && !c.mood ? '<p class="sub">Tonight: mood, energy, back, one win.</p>' : ''}
-    ${scale('mood', c.mood, 1, 5, 'low', 'great', 'Mood')}
-    ${scale('energy', c.energy, 1, 5, 'empty', 'full', 'Energy')}
-    ${scale('back', c.back, 0, 5, 'no pain', 'bad', 'Lower back')}
+    ${scale('mood', c.mood, 1, 5, 'low', 'great', 'Mood', c.moodNote)}
+    ${scale('energy', c.energy, 1, 5, 'empty', 'full', 'Energy', c.energyNote)}
+    ${scale('back', c.back, 0, 5, 'no pain', 'bad', 'Lower back', c.backNote)}
     <label class="field" for="ciWin">One win</label>
     <textarea id="ciWin" data-ci="win" placeholder="Even a small one counts.">${esc(c.win || '')}</textarea>
     <div class="gap"></div>
@@ -741,7 +752,8 @@ function renderWeek() {
     ${cellRow('Protein', (k) => Y.proteinStatus(data, k), `${ess.protein}/${ess.days}`)}
     ${cellRow('Sleep on time', (k) => Y.anchorStatus(data, k, 'sleep'), `${ess.sleep}/${ess.days}`)}
     <tr class="dom"><td colspan="9">Mood · energy · back</td></tr>
-    ${[['mood', 'Mood'], ['energy', 'Energy'], ['back', 'Back pain']].map(([key, label]) => `<tr><td class="pname">${label}</td>${days.map((k) => `<td class="mono small">${Y.day(data, k).checkin?.[key] ?? '<span class="muted">·</span>'}</td>`).join('')}<td></td></tr>`).join('')}
+    ${[['mood', 'Mood'], ['energy', 'Energy'], ['back', 'Back pain']].map(([key, label]) => `<tr><td class="pname">${label}</td>${days.map((k) => { const c = Y.day(data, k).checkin || {}, note = c[key + 'Note'];
+      return `<td class="mono small"${note ? ` title="${esc(note)}"` : ''}>${c[key] ?? '<span class="muted">·</span>'}${note ? '<span class="notemark" aria-label="has a note">•</span>' : ''}</td>`; }).join('')}<td></td></tr>`).join('')}
   </tbody></table>
   <p class="small muted" style="margin-top: 12px"><span class="cell full"></span> done &nbsp; <span class="cell min"></span> small version (counts). Meds sit under Treatment. Tap a day's letter to change what you logged that day.</p>`;
   html += renderForOthers(asOf);
@@ -944,6 +956,17 @@ function renderSettings() {
   <section class="block" aria-labelledby="nuh">
     <h2 class="rule" id="nuh">Nutrition</h2>
     <div class="setting-row"><div class="grow"><b>Protein target (g/day)</b><div class="small muted">About 1.3 g per kg of body weight. Confirm with your doctor.</div></div><input type="number" min="40" max="250" data-set="proteinTarget" value="${s.proteinTarget}" aria-label="Protein target"></div>
+    <p class="field" style="margin: 14px 0 4px">Quick-add buttons</p>
+    <p class="small muted" style="margin: 0 0 4px">The protein buttons on Today. Grams of protein per serving.</p>
+    ${(s.proteinFoods || []).map((f, i) => `<div class="setting-row" data-pf="${i}" style="grid-template-columns: 1fr 76px auto">
+      <input type="text" data-pfname value="${esc(f.name)}" aria-label="Food name">
+      <input type="number" data-pfg min="1" max="150" value="${f.g}" aria-label="${esc(f.name)}: grams of protein">
+      <button class="linkbtn" data-act="pfremove">Remove</button></div>`).join('')}
+    <form class="inline" data-form="newfood" style="margin-top: 10px; flex-wrap: nowrap">
+      <input type="text" name="name" placeholder="Huel bar" aria-label="New food" style="flex: 3" required>
+      <input type="number" name="g" placeholder="g" aria-label="Grams of protein" min="1" max="150" style="flex: 1; min-width: 70px" required>
+      <button class="btn small" type="submit">Add</button>
+    </form>
     <div class="gap"></div>
     <label class="field" for="supps">Supplement list (comma separated)</label>
     <input type="text" id="supps" data-set="supplements" value="${esc((s.supplements || []).join(', '))}">
@@ -1130,7 +1153,8 @@ $('#view').addEventListener('click', (e) => {
     }
     case 'libremove': libPatch(lid).removed = true; save(); render(); toast('Removed from your library. Past entries keep their name and tags.'); break;
     case 'premove': data.projects[pid].removed = true; save(); render(); break;
-    case 'food': { const f = Y.PROTEIN_FOODS[Number(b.dataset.i)]; (dayRec(today).protein ||= []).push({ name: f.name, g: f.g }); save(); render(); break; }
+    case 'pfremove': data.settings.proteinFoods.splice(Number(b.closest('[data-pf]').dataset.pf), 1); save(); render(); break;
+    case 'food': { const f = data.settings.proteinFoods[Number(b.dataset.i)]; (dayRec(today).protein ||= []).push({ name: f.name, g: f.g }); save(); render(); break; }
     case 'unfood': dayRec(today).protein.splice(Number(b.dataset.i), 1); save(); render(); break;
     case 'wprev': ui.weekOffset--; render(); break;
     case 'wnext': ui.weekOffset = Math.min(0, ui.weekOffset + 1); render(); break;
@@ -1183,6 +1207,11 @@ $('#view').addEventListener('submit', (e) => {
     data.projects[pid] = { name, kind: f.kind.value, status: 'waiting', created: new Date().toISOString() };
     if (!Y.activeProjects(data).some((p) => p.kind === f.kind.value)) setProjectStatus(pid, 'active');
     save(); render();
+  } else if (kind === 'newfood') {
+    const name = f.name.value.trim(), g = Math.round(Number(f.g.value));
+    if (!name || !(g > 0)) return;
+    data.settings.proteinFoods.push({ name, g });
+    save(); render(); toast(`${name} added to the protein buttons.`);
   } else if (kind === 'newbook') {
     const name = f.name.value.trim();
     if (!name) return;
@@ -1229,6 +1258,12 @@ $('#view').addEventListener('change', (e) => {
     const bk = data.books[t.closest('[data-book]').dataset.book];
     bk.status = t.value; if (t.value === 'done') bk.doneOn = clock().today; else delete bk.doneOn;
     save(); render();
+  }
+  else if (t.hasAttribute('data-pfname') || t.hasAttribute('data-pfg')) {
+    const food = data.settings.proteinFoods[Number(t.closest('[data-pf]').dataset.pf)];
+    if (t.hasAttribute('data-pfname')) { const v = t.value.trim(); if (v) food.name = v; }
+    else { const g = Math.round(Number(t.value)); if (g > 0) food.g = g; }
+    save();
   }
   else if (t.hasAttribute('data-bkind')) { data.books[t.closest('[data-book]').dataset.book].kind = t.value; save(); render(); }
   else if (t.dataset.exf) {

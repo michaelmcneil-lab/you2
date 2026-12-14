@@ -241,3 +241,12 @@ Deno.test('workouts offer their exercises, and ticks are remembered', () => {
   assert.deepEqual(exerciseDays(doc, 'goblet-squat'), [WED, MON]);
   assert.deepEqual(exerciseDays(doc, 'row'), [MON]);
 });
+
+Deno.test('the protein buttons are yours to change, starting from the defaults', () => {
+  const doc = normalize({});
+  assert.deepEqual(doc.settings.proteinFoods.find((f) => f.name === 'Huel Protein'), { name: 'Huel Protein', g: 35 });
+  doc.settings.proteinFoods[0].g = 99; // a copy: the defaults stay as they were
+  assert.notEqual(normalize({}).settings.proteinFoods[0].g, 99);
+  const mine = normalize({ settings: { proteinFoods: [{ name: 'Huel bar', g: 20 }] } });
+  assert.deepEqual(mine.settings.proteinFoods, [{ name: 'Huel bar', g: 20 }]);
+});

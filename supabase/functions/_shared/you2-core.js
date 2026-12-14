@@ -164,10 +164,11 @@ export const DEFAULT_ACTIVITIES = [
 export const DEFAULT_ROTATION = { 1: 'strength', 2: 'cardio', 3: 'mobility', 4: 'strength', 5: 'cardio', 6: 'strength', 0: 'mobility' };
 
 export const DEFAULT_SUPPLEMENTS = ['B12', 'Vitamin D3', 'Omega-3 (algae)', 'Creatine', 'Iodine', 'Calcium'];
+// The quick-add buttons for protein. Yours to change under Settings → Nutrition.
 export const PROTEIN_FOODS = [
   { name: 'Tofu, ½ block', g: 20 }, { name: 'Tempeh, 100 g', g: 20 }, { name: 'Seitan, 85 g', g: 21 },
   { name: 'Lentils, 1 cup', g: 18 }, { name: 'Beans, 1 cup', g: 15 }, { name: 'Edamame, 1 cup', g: 17 },
-  { name: 'Soy milk, 1 cup', g: 8 }, { name: 'Protein shake', g: 25 }, { name: 'Peanut butter, 2 tbsp', g: 7 },
+  { name: 'Soy milk, 1 cup', g: 8 }, { name: 'Huel Protein', g: 35 }, { name: 'Peanut butter, 2 tbsp', g: 7 },
 ];
 
 // Your vision lives only in your own data (never in this public code): you write it once
@@ -176,7 +177,7 @@ export const DEFAULT_VISION = { day: '', why: '' };
 
 export const DEFAULT_SETTINGS = {
   morningTime: '05:00', pivotTime: '17:30', checkinTime: '20:30',
-  proteinTarget: 110, supplements: DEFAULT_SUPPLEMENTS, rotation: DEFAULT_ROTATION,
+  proteinTarget: 110, supplements: DEFAULT_SUPPLEMENTS, proteinFoods: PROTEIN_FOODS, rotation: DEFAULT_ROTATION,
   tagTargets: DEFAULT_TAG_TARGETS,
   // Meds: names live only in your own data. A daily checklist, apart from supplements and
   // weekly targets; one reminder at medsTime if any aren't ticked.
@@ -394,6 +395,7 @@ export function normalize(raw) {
   d.settings.tagTargets = { ...DEFAULT_TAG_TARGETS, ...(isObj(d.settings.tagTargets) ? d.settings.tagTargets : {}) };
   if (!Array.isArray(d.settings.supplements)) d.settings.supplements = [...DEFAULT_SUPPLEMENTS];
   if (!Array.isArray(d.settings.meds)) d.settings.meds = [];
+  d.settings.proteinFoods = (Array.isArray(d.settings.proteinFoods) ? d.settings.proteinFoods : PROTEIN_FOODS).map((f) => ({ ...f }));
   // Kept by id (not as lists) so two devices' edits merge cleanly. Only what you change
   // is stored; the rest comes from the defaults above.
   d.activities = isObj(d.activities) ? d.activities : {};
